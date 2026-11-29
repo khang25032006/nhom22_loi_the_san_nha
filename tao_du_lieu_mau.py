@@ -14,7 +14,7 @@ for ma in giai:
     mau = pd.concat([nan.head(2),df])
     games_mau.append(mau.drop_duplicates().head(6))
 
-games_mau = pd.concat(games_mau)
+games_mau = pd.concat(games_mau) # Gộp lại thành 30 dòng cho 5 giải
 
 clubs_mau = pd.concat([
     clubs[clubs["domestic_competition_id"] == ma].head(6)
@@ -31,8 +31,8 @@ assert ((games_mau["season"] == 2020)
 folder = Path("tests/du_lieu_mau")
 folder.mkdir(parents=True, exist_ok=True)
 
-games_mau.to_csv(folder / "games_mau.csv", index=False)
-clubs_mau.to_csv(folder / "clubs_mau.csv", index=False)
+games_mau.to_csv(folder / "games_mau.csv", index=False , encoding = "utf-8-sig")
+clubs_mau.to_csv(folder / "clubs_mau.csv", index=False , encoding = "utf-8-sig")
 
 # Kiem tra kich thuoc
 for file in folder.glob("*_mau.csv"):
