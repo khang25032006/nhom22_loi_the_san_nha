@@ -1,0 +1,70 @@
+duong_dan:
+  tran_dau: "data/raw/games.csv"
+  clb: "data/raw/clubs.csv"
+  interim_tran_dau: "data/interim/tran_dau_tho.csv"
+  interim_clb: "data/interim/clb_tho.csv"
+  processed: "data/processed/du_lieu_sach.csv"
+  thu_muc_bang: "ket_qua/bang"
+  thu_muc_hinh: "ket_qua/hinh"
+  tom_tat: "ket_qua/tom_tat.json"
+  nhat_ky: "ket_qua/nhat_ky.log"
+
+pham_vi:
+  giai_dau: ["GB1", "ES1", "IT1", "L1", "FR1"]
+  mua_dau: 2014
+  mua_cuoi: 2025
+  toi_thieu_tran: 100
+
+danh_sach_cot:
+  tran_dau_bat_buoc:
+    - "game_id"
+    - "competition_id"
+    - "season"
+    - "round"
+    - "date"
+    - "home_club_id"
+    - "away_club_id"
+    - "home_club_goals"
+    - "away_club_goals"
+    - "attendance"
+  tran_dau_uu_tien:
+    - "game_id"
+    - "competition_id"
+    - "season"
+    - "round"
+    - "date"
+    - "home_club_id"
+    - "away_club_id"
+    - "home_club_goals"
+    - "away_club_goals"
+    - "attendance"
+    - "stadium"
+    - "home_club_name"
+    - "away_club_name"
+  clb_bat_buoc:
+    - "club_id"
+    - "name"
+    - "stadium_seats"
+
+chuan_hoa_danh_muc:
+  mau_regex_vong_dau: '(\d+)\.\s*Matchday'
+  mau_regex_tien_te: '^([+-])?€([+-]?[\d.]+)([mk])?$'
+
+moc_thoi_gian:
+  truoc_covid_den: 2018
+  nam_chuyen_tiep: 2019
+  nam_dong_cua: 2020
+  sau_covid_tu: 2021
+
+phan_tich_nang_cao:
+  vong_dau_het: 10
+  vong_giua_het: 28
+  gioi_han_lap_day_phan_tram: 100.0
+
+bieu_do:
+  dpi: 150
+  so_clb_hien_thi: 10
+  top_noi_bat: 3
+
+ngau_nhien:
+  seed: 2026
