@@ -40,3 +40,4 @@ for file in folder.glob("*_mau.csv"):
     print(file.name, file.stat().st_size / 1000, "KB")
 
 print("Hoan thanh!")
+
