@@ -6,6 +6,7 @@
 | `game_id` | `int64` | `games.csv` | Mã trận đấu duy nhất |
 | `competition_id` | `str` | `games.csv` | Mã giải (`GB1`, `ES1`, `IT1`, `L1`, `FR1`) |
 | `season` | `int64` | `games.csv` | Mùa giải (`2014`–`2025`) |
+|`round`|`str`|`games.csv`| Chuỗi vòng đấu nguyên bản (`1. Matchday`) |
 | `so_vong` | `Int64` | `games.csv` | Số vòng đấu tách bằng Regex từ `round` |
 | `date` | `datetime64[ns]` | `games.csv` | Ngày thi đấu đã chuẩn hóa |
 | `home_club_id` | `int64` | `games.csv` | Mã CLB chủ nhà |
@@ -16,6 +17,7 @@
 | `away_club_goals` | `int64` | `games.csv` | Số bàn thắng đội khách |
 | `attendance` | `float64` | `games.csv` | Số khán giả (`NaN` nếu thiếu, cấm điền `0`) |
 | `home_stadium_seats` | `float64` | `clubs.csv` | Sức chứa sân nhà (`NaN` nếu test rời thiếu Nguồn 2) |
+|`home_net_transfer_trieu_eur` |`float64` | `clubs.csv`| Cân đối chuyển nhượng ròng triệu EUR (Chuẩn hóa từ chuỗi `€`) |
 | `home_points` | `int64` | Tự tính | Điểm đội nhà (`3`, `1`, `0`) |
 | `away_points` | `int64` | Tự tính | Điểm đội khách (`3`, `1`, `0`) |
 | `ket_qua_nha` | `str` | Tự tính | `"Thang"`, `"Hoa"`, `"Thua"` |
