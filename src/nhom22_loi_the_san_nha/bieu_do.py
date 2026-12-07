@@ -8,6 +8,7 @@
 
 from pathlib import Path
 from typing import Any
+import pandas as pd
 
 from .phan_tich import BoPhanTichLoiTheSanNha
 
@@ -606,3 +607,42 @@ class TrinhVeBieuDoBongDa:
         fig.savefig(tep_ra, dpi=self.dpi)
         plt.close(fig)
         return tep_ra
+
+    def ve_tat_ca(self, thu_muc_ra: str | Path) -> list[Path]:
+        """Ve du 5 bieu do h1..h5 vao thu_muc_ra va tra ve danh sach tep.
+
+        Tham so:
+            thu_muc_ra: Duong dan thu muc luu cac tep PNG dau ra.
+
+        Tra ve:
+            Danh sach duong dan Path toi 5 tep PNG vua tao.
+
+        Ngoai le:
+            OSError: Khi khong the tao thu muc hoac ghi tep PNG.
+        """
+        thu_muc = self._chuan_bi_thu_muc(thu_muc_ra)
+        return [
+            self.ve_xu_huong_mua_giai(thu_muc),
+            self.ve_top_clb_chenh_lech(thu_muc),
+            self.ve_lap_day_va_loi_the(thu_muc),
+            self.ve_top_clb_moi_giai(thu_muc),
+            self.ve_ap_luc_khan_dai_len_cau_thu(thu_muc),
+        ]
+
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Ham cong khai (6/6) - lop vo mong ve du 5 bieu do PNG vao thu_muc_ra.
+
+    Tham so:
+        df: Bang du lieu da lam sach gom cac cot phan tich bat buoc.
+        thu_muc_ra: Duong dan thu muc luu 5 tep PNG dau ra.
+
+    Tra ve:
+        Danh sach duong dan Path toi 5 tep PNG vua tao.
+
+    Ngoai le:
+        DuLieuRongError: Khi df truyen vao rong.
+        ThieuCotError: Khi df thieu cot bat buoc phuc vu phan tich.
+    """
+    bo_pt = BoPhanTichLoiTheSanNha(df)
+    return TrinhVeBieuDoBongDa(bo_pt).ve_tat_ca(Path(thu_muc_ra))
