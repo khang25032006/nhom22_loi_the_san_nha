@@ -27,7 +27,14 @@ _THU_TU_4_GIAI_DOAN = [
     "Gian_cach_2020",
     "Sau_COVID",
 ]
-_THU_TU_NHOM_VONG = ["Dau_mua", "Giua_mua", "Cuoi_mua", "Khong_ro"]
+
+_THU_TU_5_NGUONG = [
+    "1_San_trong_COVID",
+    "2_Han_che_2020",
+    "3_Vang_<50%",
+    "4_Trung_binh_50_80%",
+    "5_Dong_>=80%",
+]
 
 
 class HoSoCauLacBo:
@@ -292,10 +299,15 @@ class BoPhanTichLoiTheSanNha:
         )
 
         nang_cao = self.cau_hinh["phan_tich_nang_cao"]
+        vong_dau = int(nang_cao["vong_dau_het"])
+        vong_giua = int(nang_cao["vong_giua_het"])
+        nhan_vong = [
+            f"Dau_mua (1-{vong_dau})",
+            f"Giua_mua ({vong_dau + 1}-{vong_giua})",
+            f"Cuoi_mua ({vong_giua + 1}+)",
+        ]
         if "so_vong" in df.columns:
             vong = pd.to_numeric(df["so_vong"], errors="coerce")
-            vong_dau = int(nang_cao["vong_dau_het"])
-            vong_giua = int(nang_cao["vong_giua_het"])
             dieu_kien_vong = [
                 (vong >= 1) & (vong <= vong_dau),
                 (vong > vong_dau) & (vong <= vong_giua),
@@ -303,16 +315,22 @@ class BoPhanTichLoiTheSanNha:
             ]
             df["nhom_vong_dau"] = np.select(
                 dieu_kien_vong,
-                ["Dau_mua", "Giua_mua", "Cuoi_mua"],
+                nhan_vong,
                 default="Khong_ro",
             )
         else:
             df["nhom_vong_dau"] = "Khong_ro"
 
+        diem_nha = pd.to_numeric(df["home_points"], errors="coerce")
+        diem_khach = pd.to_numeric(df["away_points"], errors="coerce")
+        df["hieu_diem_nha"] = diem_nha - diem_khach
+
+        nguong_ld = float(nang_cao["gioi_han_lap_day_phan_tram"])
         df["ty_le_lap_day"] = self.tinh_ty_le_lap_day(
             df["attendance"],
             df["home_stadium_seats"],
         )
+        df["ty_le_lap_day_cat_nguong"] = df["ty_le_lap_day"].clip(upper=nguong_ld)
         return df
 
     def kiem_tra_bat_thuong_lap_day(self) -> dict[str, float | int]:
@@ -376,9 +394,6 @@ class BoPhanTichLoiTheSanNha:
                 f"Khong tim thay cot phan nhom trong du lieu: {cot_thieu}"
             )
 
-        nguong_lap_day = float(
-            self.cau_hinh["phan_tich_nang_cao"]["gioi_han_lap_day_phan_tram"]
-        )
         ban_nha = pd.to_numeric(df_mo_rong["home_club_goals"], errors="coerce")
         ban_khach = pd.to_numeric(df_mo_rong["away_club_goals"], errors="coerce")
         diem_nha = pd.to_numeric(df_mo_rong["home_points"], errors="coerce")
@@ -399,9 +414,7 @@ class BoPhanTichLoiTheSanNha:
         bang_tam["_diem_khach"] = diem_khach
         bang_tam["_attendance"] = khan_gia
         bang_tam["_ty_le_ld"] = ty_le_ld
-        bang_tam["_vuot_100"] = (ty_le_ld > nguong_lap_day).where(
-            ty_le_ld.notna(), np.nan
-        )
+        bang_tam["_ty_le_ld_cat"] = df_mo_rong["ty_le_lap_day_cat_nguong"]
 
         nhom = bang_tam.groupby(theo, dropna=False, sort=False)
         kq = nhom.agg(
@@ -417,7 +430,7 @@ class BoPhanTichLoiTheSanNha:
             diem_nha_tb=("_diem_nha", "mean"),
             diem_khach_tb=("_diem_khach", "mean"),
             ty_le_lap_day_tb=("_ty_le_ld", "mean"),
-            ty_le_lap_day_tran_100=("_vuot_100", "mean"),
+            ty_le_lap_day_tran_100=("_ty_le_ld_cat", "mean"),
             trung_vi_khan_gia=("_attendance", "median"),
             std_khan_gia=("_attendance", "std"),
         ).reset_index()
@@ -427,7 +440,6 @@ class BoPhanTichLoiTheSanNha:
             "ty_le_thang_nha",
             "ty_le_thang_khach",
             "ty_le_hoa",
-            "ty_le_lap_day_tran_100",
         ]
         for cot in cac_cot_phan_tram:
             kq[cot] = (kq[cot] * 100.0).round(2)
@@ -443,6 +455,7 @@ class BoPhanTichLoiTheSanNha:
             kq[cot] = kq[cot].round(3)
 
         kq["ty_le_lap_day_tb"] = kq["ty_le_lap_day_tb"].round(2)
+        kq["ty_le_lap_day_tran_100"] = kq["ty_le_lap_day_tran_100"].round(2)
         kq["trung_vi_khan_gia"] = kq["trung_vi_khan_gia"].round(1)
         kq["std_khan_gia"] = kq["std_khan_gia"].round(1)
 
@@ -473,9 +486,18 @@ class BoPhanTichLoiTheSanNha:
                 ordered=True,
             )
         if "nhom_vong_dau" in theo:
+            nang_cao = self.cau_hinh["phan_tich_nang_cao"]
+            vong_dau = int(nang_cao["vong_dau_het"])
+            vong_giua = int(nang_cao["vong_giua_het"])
+            thu_tu_vong = [
+                f"Dau_mua (1-{vong_dau})",
+                f"Giua_mua ({vong_dau + 1}-{vong_giua})",
+                f"Cuoi_mua ({vong_giua + 1}+)",
+                "Khong_ro",
+            ]
             kq["nhom_vong_dau"] = pd.Categorical(
                 kq["nhom_vong_dau"],
-                categories=_THU_TU_NHOM_VONG,
+                categories=thu_tu_vong,
                 ordered=True,
             )
 
@@ -487,3 +509,402 @@ class BoPhanTichLoiTheSanNha:
                     kq[cot_cat] = kq[cot_cat].astype(str)
 
         return kq.reset_index(drop=True)
+
+    def bang_cheo_giai_dau_covid(self) -> pd.DataFrame:
+        """Tao bang cheo pivot_table Home Advantage theo giai dau x 4 giai doan.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            DataFrame bang cheo co them cot muc_giam_2020 (neu du 2 moc so sanh).
+
+        Ngoai le:
+            ThieuCotError: Khi du lieu thieu cot 'competition_id'.
+        """
+        if "competition_id" not in self.df.columns:
+            raise ThieuCotError("Bang phan tich thieu cot 'competition_id'.")
+
+        df_mr = self.gan_giai_doan_covid()
+        bang = df_mr.pivot_table(
+            index="competition_id",
+            columns="giai_doan",
+            values="hieu_diem_nha",
+            aggfunc="mean",
+        ).round(3)
+        bang.columns.name = None
+
+        cac_cot = [cot for cot in _THU_TU_4_GIAI_DOAN if cot in bang.columns]
+        bang = bang[cac_cot].copy()
+        if "Truoc_COVID" in bang.columns and "Gian_cach_2020" in bang.columns:
+            chenh = bang["Gian_cach_2020"] - bang["Truoc_COVID"]
+            bang["muc_giam_2020"] = chenh.round(3)
+        return bang.reset_index()
+
+    def tinh_tuong_quan_lap_day_va_diem(self) -> dict[str, float | int]:
+        """Tinh he so tuong quan Pearson giua ty le lap day va hieu diem san nha.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien gom he_so_tuong_quan_r va so_tran_hop_le.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        df_mr = self.gan_giai_doan_covid()
+        hop_le = df_mr.dropna(subset=["ty_le_lap_day", "hieu_diem_nha"])
+        so_hop_le = int(len(hop_le))
+        if so_hop_le < 2:
+            return {"he_so_tuong_quan_r": 0.0, "so_tran_hop_le": so_hop_le}
+
+        mang_x = hop_le["ty_le_lap_day"].to_numpy(dtype=float)
+        mang_y = hop_le["hieu_diem_nha"].to_numpy(dtype=float)
+        if np.std(mang_x) == 0 or np.std(mang_y) == 0:
+            return {"he_so_tuong_quan_r": 0.0, "so_tran_hop_le": so_hop_le}
+
+        r_val = float(np.corrcoef(mang_x, mang_y)[0, 1])
+        return {
+            "he_so_tuong_quan_r": round(r_val, 4),
+            "so_tran_hop_le": so_hop_le,
+        }
+
+    def xep_hang_clb(self, toi_thieu_tran: int | None = None) -> pd.DataFrame:
+        """Tich luy bang dict Python va xep hang CLB bang HoSoCauLacBo + sorted().
+
+        Tham so:
+            toi_thieu_tran: Nguong tong so tran toi thieu; mac dinh doc tu cau_hinh.
+
+        Tra ve:
+            DataFrame 8 cot xep hang CLB giam dan theo home_advantage.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        if toi_thieu_tran is None:
+            toi_thieu_tran = int(
+                self.cau_hinh["pham_vi"].get("toi_thieu_tran", 100)
+            )
+
+        cot_giai = (
+            self.df["competition_id"].astype(str)
+            if "competition_id" in self.df.columns
+            else [""] * len(self.df)
+        )
+        thong_ke: dict[str, list[Any]] = {}
+        for nha, khach, d_nha, d_khach, giai in zip(
+            self.df["home_club_name"],
+            self.df["away_club_name"],
+            self.df["home_points"],
+            self.df["away_points"],
+            cot_giai,
+        ):
+            ten_nha = str(nha)
+            if ten_nha not in thong_ke:
+                thong_ke[ten_nha] = [0, 0, 0.0, 0.0, giai]
+            thong_ke[ten_nha][0] += 1
+            thong_ke[ten_nha][2] += float(d_nha)
+
+            ten_khach = str(khach)
+            if ten_khach not in thong_ke:
+                thong_ke[ten_khach] = [0, 0, 0.0, 0.0, giai]
+            thong_ke[ten_khach][1] += 1
+            thong_ke[ten_khach][3] += float(d_khach)
+
+        ds_clb: list[HoSoCauLacBo] = []
+        for ten, (n_nha, n_khach, tong_nha, tong_khach, giai) in thong_ke.items():
+            if n_nha > 0 and n_khach > 0 and (n_nha + n_khach) >= toi_thieu_tran:
+                ds_clb.append(
+                    HoSoCauLacBo(
+                        ten_clb=ten,
+                        so_tran_san_nha=n_nha,
+                        so_tran_san_khach=n_khach,
+                        diem_nha_tb=tong_nha / n_nha,
+                        diem_khach_tb=tong_khach / n_khach,
+                        giai_dau=str(giai),
+                    )
+                )
+
+        ds_sap_xep = sorted(ds_clb, reverse=True)
+        cot_ra = [
+            "ten_clb",
+            "competition_id",
+            "so_tran",
+            "so_tran_san_nha",
+            "so_tran_san_khach",
+            "diem_nha_tb",
+            "diem_khach_tb",
+            "home_advantage",
+        ]
+        if not ds_sap_xep:
+            return pd.DataFrame(columns=cot_ra)
+
+        dong_ra = [
+            {
+                "ten_clb": clb.ten_clb,
+                "competition_id": clb.giai_dau,
+                "so_tran": clb.tong_so_tran,
+                "so_tran_san_nha": clb.so_tran_san_nha,
+                "so_tran_san_khach": clb.so_tran_san_khach,
+                "diem_nha_tb": round(clb.diem_nha_tb, 3),
+                "diem_khach_tb": round(clb.diem_khach_tb, 3),
+                "home_advantage": clb.home_advantage,
+            }
+            for clb in ds_sap_xep
+        ]
+        return pd.DataFrame(dong_ra, columns=cot_ra)
+
+    def xep_hang_clb_theo_giai(
+        self,
+        toi_thieu_tran: int | None = None,
+        top_moi_giai: int | None = None,
+    ) -> pd.DataFrame:
+        """Xep hang Top N CLB phu thuoc san nha nhat trong tung giai dau.
+
+        Tham so:
+            toi_thieu_tran: Nguong so tran toi thieu; None de doc tu cau_hinh.
+            top_moi_giai: So CLB lay o moi giai; None de doc tu cau_hinh (mac dinh 5).
+
+        Tra ve:
+            DataFrame 9 cot gom competition_id, hang_trong_giai va cac chi so CLB.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        if top_moi_giai is None:
+            top_moi_giai = int(
+                self.cau_hinh.get("bieu_do", {}).get("top_moi_giai", 5)
+            )
+        bang = self.xep_hang_clb(toi_thieu_tran=toi_thieu_tran)
+        cot_ra = [
+            "competition_id",
+            "hang_trong_giai",
+            "ten_clb",
+            "so_tran",
+            "so_tran_san_nha",
+            "so_tran_san_khach",
+            "diem_nha_tb",
+            "diem_khach_tb",
+            "home_advantage",
+        ]
+        if bang.empty or bang["competition_id"].eq("").all():
+            return pd.DataFrame(columns=cot_ra)
+
+        cac_nhom: list[pd.DataFrame] = []
+        for _, nhom in bang.groupby("competition_id", sort=True):
+            top_g = nhom.head(top_moi_giai).copy()
+            top_g["hang_trong_giai"] = range(1, len(top_g) + 1)
+            cac_nhom.append(top_g[cot_ra])
+        if not cac_nhom:
+            return pd.DataFrame(columns=cot_ra)
+        return pd.concat(cac_nhom, ignore_index=True)
+
+    def _xac_dinh_san_trong_covid(self, df_mr: pd.DataFrame) -> pd.Series:
+        """Xac dinh cac tran da san trong trong dot dich COVID-19 (2019-2020).
+
+        Tham so:
+            df_mr: DataFrame da gan cot giai_doan va ty_le_lap_day.
+
+        Tra ve:
+            Series boolean danh dau cac tran da khong khan gia.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        moc = self.cau_hinh.get("moc_thoi_gian", {})
+        nang_cao = self.cau_hinh.get("phan_tich_nang_cao", {})
+        nam_ct = int(moc.get("nam_chuyen_tiep", 2019))
+        nam_dc = int(moc.get("nam_dong_cua", 2020))
+        ngay_moc = str(nang_cao.get("ngay_bat_dau_dong_cua_2019", "2020-03-10"))
+
+        dong_2020 = (df_mr["season"] == nam_dc) & df_mr["attendance"].isna()
+        if "date" not in df_mr.columns:
+            return dong_2020
+        ngay = pd.to_datetime(df_mr["date"], errors="coerce")
+        dong_2019 = (df_mr["season"] == nam_ct) & (ngay >= pd.Timestamp(ngay_moc))
+        return dong_2020 | dong_2019
+
+    def phan_tich_cap_dau_co_dinh(self) -> dict[str, Any]:
+        """So sanh cung cap dau (A tiep B tai san A) giua Truoc_COVID va San_trong.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien chua so_cap_dau va cac chi so truoc_covid, san_trong, chenh_lech.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        df_mr = self.gan_giai_doan_covid()
+        df_mr["_san_trong"] = self._xac_dinh_san_trong_covid(df_mr)
+
+        cot_nha = (
+            "home_club_id" if "home_club_id" in df_mr.columns else "home_club_name"
+        )
+        cot_khach = (
+            "away_club_id" if "away_club_id" in df_mr.columns else "away_club_name"
+        )
+        cot_giai = (
+            df_mr["competition_id"].astype(str)
+            if "competition_id" in df_mr.columns
+            else pd.Series("", index=df_mr.index)
+        )
+        df_mr["_cap_dau"] = (
+            cot_giai
+            + "_"
+            + df_mr[cot_nha].astype(str)
+            + "_"
+            + df_mr[cot_khach].astype(str)
+        )
+
+        truoc = (
+            df_mr[df_mr["giai_doan"] == "Truoc_COVID"]
+            .groupby("_cap_dau")
+            .agg(
+                ban_nha=("home_club_goals", "mean"),
+                ban_khach=("away_club_goals", "mean"),
+                diem_nha=("home_points", "mean"),
+                diem_khach=("away_points", "mean"),
+                ha=("hieu_diem_nha", "mean"),
+            )
+        )
+        trong = (
+            df_mr[df_mr["_san_trong"]]
+            .groupby("_cap_dau")
+            .agg(
+                ban_nha=("home_club_goals", "mean"),
+                ban_khach=("away_club_goals", "mean"),
+                diem_nha=("home_points", "mean"),
+                diem_khach=("away_points", "mean"),
+                ha=("hieu_diem_nha", "mean"),
+            )
+        )
+        ghep = truoc.merge(
+            trong,
+            left_index=True,
+            right_index=True,
+            how="inner",
+            suffixes=("_truoc", "_trong"),
+        )
+
+        khoa = [
+            ("ban_nha", "ban_nha"),
+            ("ban_khach", "ban_khach"),
+            ("diem_nha", "diem_nha"),
+            ("diem_khach", "diem_khach"),
+            ("home_advantage", "ha"),
+        ]
+        if ghep.empty:
+            rong = {ten_ra: 0.0 for ten_ra, _ in khoa}
+            return {
+                "so_cap_dau": 0,
+                "truoc_covid": dict(rong),
+                "san_trong": dict(rong),
+                "chenh_lech": dict(rong),
+            }
+
+        truoc_ra = {
+            ten_ra: round(float(ghep[f"{cot}_truoc"].mean()), 3)
+            for ten_ra, cot in khoa
+        }
+        trong_ra = {
+            ten_ra: round(float(ghep[f"{cot}_trong"].mean()), 3)
+            for ten_ra, cot in khoa
+        }
+        chenh_ra = {
+            ten_ra: round(
+                float((ghep[f"{cot}_trong"] - ghep[f"{cot}_truoc"]).mean()), 3
+            )
+            for ten_ra, cot in khoa
+        }
+        return {
+            "so_cap_dau": int(len(ghep)),
+            "truoc_covid": truoc_ra,
+            "san_trong": trong_ra,
+            "chenh_lech": chenh_ra,
+        }
+
+    def tong_hop_nguong_khan_gia(self) -> pd.DataFrame:
+        """Tong hop chi so theo 5 nguong khan gia (hieu ung cong tac nguong).
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            DataFrame 10 cot thong ke theo che do khan dai (san trong, han che, v.v.).
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        df_mr = self.gan_giai_doan_covid()
+        san_trong = self._xac_dinh_san_trong_covid(df_mr)
+        nam_dc = int(
+            self.cau_hinh.get("moc_thoi_gian", {}).get("nam_dong_cua", 2020)
+        )
+
+        han_che_2020 = (
+            (df_mr["season"] == nam_dc)
+            & (~san_trong)
+            & df_mr["attendance"].notna()
+        )
+        binh_thuong = (~san_trong) & (df_mr["season"] != nam_dc)
+        occ = df_mr["ty_le_lap_day_cat_nguong"]
+
+        df_mr["che_do"] = np.select(
+            [
+                san_trong,
+                han_che_2020,
+                binh_thuong & occ.notna() & (occ < 50.0),
+                binh_thuong & occ.notna() & (occ < 80.0),
+                binh_thuong & occ.notna() & (occ >= 80.0),
+            ],
+            _THU_TU_5_NGUONG,
+            default="Khac",
+        )
+        hop_le = df_mr[df_mr["che_do"] != "Khac"]
+        cot_ra = [
+            "che_do",
+            "so_tran",
+            "khan_gia_tb",
+            "ban_nha_tb",
+            "ban_khach_tb",
+            "diem_nha_tb",
+            "diem_khach_tb",
+            "home_advantage",
+            "ty_le_thang_nha",
+            "ty_le_thang_khach",
+        ]
+        if hop_le.empty:
+            return pd.DataFrame(columns=cot_ra)
+
+        cac_hang: list[dict[str, Any]] = []
+        for che_do in _THU_TU_5_NGUONG:
+            nhom = hop_le[hop_le["che_do"] == che_do]
+            if nhom.empty:
+                continue
+            kg = nhom["attendance"].dropna()
+            thang_nha = (
+                nhom["home_club_goals"] > nhom["away_club_goals"]
+            ).mean() * 100.0
+            thang_khach = (
+                nhom["away_club_goals"] > nhom["home_club_goals"]
+            ).mean() * 100.0
+            cac_hang.append(
+                {
+                    "che_do": che_do,
+                    "so_tran": int(len(nhom)),
+                    "khan_gia_tb": (
+                        round(float(kg.mean()), 1) if not kg.empty else np.nan
+                    ),
+                    "ban_nha_tb": round(float(nhom["home_club_goals"].mean()), 3),
+                    "ban_khach_tb": round(float(nhom["away_club_goals"].mean()), 3),
+                    "diem_nha_tb": round(float(nhom["home_points"].mean()), 3),
+                    "diem_khach_tb": round(float(nhom["away_points"].mean()), 3),
+                    "home_advantage": round(float(nhom["hieu_diem_nha"].mean()), 3),
+                    "ty_le_thang_nha": round(float(thang_nha), 2),
+                    "ty_le_thang_khach": round(float(thang_khach), 2),
+                }
+            )
+        return pd.DataFrame(cac_hang, columns=cot_ra)
