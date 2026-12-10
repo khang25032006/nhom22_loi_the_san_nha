@@ -20,6 +20,18 @@ class NapTranDauCsv(BoNapDuLieu):
     """Nap cac cot uu tien va kiem tra ban thang am."""
 
     def __init__(self, duong_dan: str | Path,cau_hinh: dict | None = None) -> None:
+        """ Khoi tao bo nap du lieu tran dau
+        
+            Tham so : 
+                duong_dan : Duong dan den tep CSV tran dau.
+                cau_hinh : Dictionary chua cau hinh he thong.
+                    Neu là None thi su dung cau hinh mac dinh.
+            Tra ve :
+                None.
+            Ngoai le:
+                CauHinhKhongHopLeError : Khi cau hinh he thong khong hop le
+                KeyError : Khi dictionary cau hinh thieu khoa
+        """
 
         if cau_hinh is None:
             cau_hinh = lay_cau_hinh_he_thong()
@@ -29,6 +41,20 @@ class NapTranDauCsv(BoNapDuLieu):
         self.cot_uu_tien = danh_sach_cot["tran_dau_uu_tien"]
 
     def nap(self) -> pd.DataFrame:
+
+        """Nap du lieu tran dau va kiem tra ban thang am
+            Tham so :
+                Khong co tham so bo sung
+            Tra ve : 
+                DataFrame du lieu tran dau tho voi cac cot uu tien
+            Ngoai le:
+                LoiDuAnError : Khi khong tim thay tep CSV
+                DuLieuRongError : Khi du lieu rong
+                ThieuCotError : Khi thieu cot bat buoc
+                DuLieuKhongHopLe : Khi co ban thang am
+            
+        """
+
         self.kiem_tra_header_csv()
 
         df = pd.read_csv(self.duong_dan,encoding="utf-8-sig",
@@ -55,12 +81,35 @@ class NapCauLacBoCsv(BoNapDuLieu):
 
     def __init__(self, duong_dan: str | Path,cau_hinh: dict | None = None) -> None:
 
+        """Khoi tao bo nap du lieu cau lac bo 
+            Tham so : 
+                duong_dan : duong den tep CSV CLB.
+                cau_hinh : Dictionary chua cau hinh he thong. 
+            Tra ve :
+                None
+            NgoaiLe:
+                CauHinhKhongHopLeError : Khi cau hinh khong hop le.
+                KeyError : Khi dictionary cau hinh thieu khoa.
+        """
+
         if cau_hinh is None:
             cau_hinh = lay_cau_hinh_he_thong()
 
         super().__init__(duong_dan,cau_hinh["danh_sach_cot"]["clb_bat_buoc"])
 
     def nap(self) -> pd.DataFrame:
+
+        """Nap du lieu CLB va kiem tra khoa chinh
+        Tham so : 
+            Khong co tham so bo sung
+        Tra ve :
+            DataFrame chua du lieu tho cua cac CLB
+        Ngoai le:
+            LoiDuAnError: Khi khong tim thay tep CSV.
+            DuLieuRongError: Khi du lieu rong.
+            ThieuCotError: Khi thieu cot bat buoc.
+            DuLieuKhongHopLeError: Khi club_id bi thieu hoac trung lap.
+        """
 
         self.kiem_tra_header_csv()
 
@@ -82,38 +131,39 @@ class NapCauLacBoCsv(BoNapDuLieu):
 
         return df
 
+def _chon_bo_nap(duong_dan: str | Path) -> BoNapDuLieu:
+    """Chon bo nap phu hop dua tren tieu de CSV.
+
+    Tham so:
+        duong_dan: Duong dan den tep CSV.
+    Tra ve:
+        Doi tuong bo nap du lieu phu hop.
+    Ngoai le:
+        LoiDuAnError: Khi khong tim thay file CSV.
+        DuLieuRongError: Khi tep CSV rong.
+        ThieuCotError: Khi thieu game_id va club_id.
+    """
+    tep = Path(duong_dan)
+    if not tep.is_file():
+        raise LoiDuAnError(f"Khong tim thay tep du lieu: {tep}")
+
+    with tep.open("r", encoding="utf-8-sig", newline="") as f:
+        rder = csv.reader(f)
+        try:
+            tieu_de = next(rder)
+        except StopIteration as loi:
+            raise DuLieuRongError(f"Tep CSV rong khong co header: {tep}") from loi
+
+    header = [cot.strip() for cot in tieu_de]
+
+    if "game_id" in header:
+        return NapTranDauCsv(duong_dan)
+    if "club_id" in header:
+        return NapCauLacBoCsv(duong_dan)
+
+    raise ThieuCotError(f"Tep {duong_dan} thieu game_id hoac club_id")
+
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     """Nhan dien loai CSV theo header va tra ve DataFrame tho."""
-
-    duong_dan = Path(duong_dan)
-
-    if not duong_dan.is_file():
-        raise LoiDuAnError(
-            f"Khong tim thay tep du lieu: {duong_dan}"
-        )
-
-    with duong_dan.open("r", encoding="utf-8-sig", newline="") as f:
-
-        reader = csv.reader(f)
-        header = next(reader, [])
-
-        if not header or next(reader, None) is None:
-            raise DuLieuRongError(
-                f"Tep CSV rong: {duong_dan}"
-            )
-
-    header = [cot.strip() for cot in header]
-
-    if "game_id" in header:
-        bo_nap = NapTranDauCsv(duong_dan)
-
-    elif "club_id" in header:
-        bo_nap = NapCauLacBoCsv(duong_dan)
-
-    else:
-        raise ThieuCotError(
-            f"Tep {duong_dan} thieu game_id hoac club_id."
-        )
-
-    return bo_nap.nap()
+    return _chon_bo_nap(duong_dan).nap()
