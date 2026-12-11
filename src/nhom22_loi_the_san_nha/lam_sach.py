@@ -203,7 +203,8 @@ class BoLamSachBongDa:
         df = df.dropna(subset = ["date"]).copy()
 
         # 5. Chuan hoa tien te
-        df["home_net_transfer_trieu_eur"] = (df["home_net_transfer_record"].apply(self._chuyen_tien_te).astype("float64"))
+        if ("home_net_transfer_trieu_eur" not in df.columns or df["home_net_transfer_record"].notna().any()):
+            df["home_net_transfer_trieu_eur"] = (df["home_net_transfer_record"].apply(self._chuyen_tien_te).astype("float64"))
 
         return df
 
@@ -264,7 +265,7 @@ class BoLamSachBongDa:
         df["ket_qua_nha"] = np.select([thang_nha,hoa,thua_nha],["Thang","Hoa","Thua"],default="Khong_xac_dinh")
 
         # 4. Xac dinh trang thai khan gia
-        df["trang_thai_khan_gia"] = np.where(df["attendance"].isna(),"Thieu_du_lieu","Co_du_lieu")
+        df["trang_thai_khan_gia"] = np.where(df["attendance"].isna(),"Thieu_so_lieu","Co_so_lieu")
 
         return df
     
