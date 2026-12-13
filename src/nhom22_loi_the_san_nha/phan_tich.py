@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .cau_hinh import lay_cau_hinh_he_thong
+from .lam_sach import BoLamSachBongDa
 from .lop_co_so import DuLieuKhongHopLeError, DuLieuRongError, ThieuCotError
 
 
@@ -146,37 +147,35 @@ class BoPhanTichLoiTheSanNha:
 
     def __init__(
         self,
-        nguon_sach: Any,
+        nguon_sach: BoLamSachBongDa | pd.DataFrame,
         cau_hinh: dict[str, Any] | None = None,
     ) -> None:
-        """Khoi tao bo phan tich tu DataFrame sach hoac doi tuong lam sach.
+        """Khoi tao bo phan tich tu BoLamSachBongDa hoac DataFrame sach.
 
         Tham so:
-            nguon_sach: DataFrame sach hoac doi tuong chua thuoc tinh df.
-            cau_hinh: tu dien cau hinh tuy chon; None de doc tu YAML.
+            nguon_sach: Doi tuong BoLamSachBongDa hoac DataFrame da lam sach.
+            cau_hinh: Tu dien cau hinh tuy chon; None de doc tu YAML.
 
         Tra ve:
             None.
 
         Ngoai le:
-            DuLieuKhongHopLeError: khi nguon du lieu truyen vao khong hop le.
-            DuLieuRongError: khi bang du lieu dau vao rong.
-            ThieuCotError: khi thieu cot bat buoc phuc vu phan tich.
+            DuLieuKhongHopLeError: Khi nguon du lieu truyen vao khong hop le.
+            DuLieuRongError: Khi bang du lieu dau vao rong.
+            ThieuCotError: Khi thieu cot bat buoc phuc vu phan tich.
         """
-        if isinstance(nguon_sach, pd.DataFrame):
-            df_nguon = nguon_sach.copy()
-            self._bo_lam_sach: Any = None
-            ch_nguon = cau_hinh
-        elif hasattr(nguon_sach, "df"):
+        if isinstance(nguon_sach, BoLamSachBongDa):
             df_nguon = nguon_sach.df.copy()
-            self._bo_lam_sach = nguon_sach
-            ch_nguon = (
-                cau_hinh
-                if cau_hinh is not None
-                else getattr(nguon_sach, "cau_hinh", None)
-            )
+            self._bo_lam_sach: BoLamSachBongDa | None = nguon_sach
+            ch_nguon = cau_hinh if cau_hinh is not None else nguon_sach.cau_hinh
+        elif isinstance(nguon_sach, pd.DataFrame):
+            df_nguon = nguon_sach.copy()
+            self._bo_lam_sach = None
+            ch_nguon = cau_hinh
         else:
-            raise DuLieuKhongHopLeError("Nguon du lieu phan tich khong hop le.")
+            raise DuLieuKhongHopLeError(
+                "Nguon du lieu phan tich phai la BoLamSachBongDa hoac DataFrame."
+            )
 
         self.cau_hinh = ch_nguon if ch_nguon is not None else lay_cau_hinh_he_thong()
 
@@ -192,7 +191,7 @@ class BoPhanTichLoiTheSanNha:
         self.df = df_nguon
 
     @property
-    def bo_lam_sach(self) -> Any:
+    def bo_lam_sach(self) -> BoLamSachBongDa | None:
         """Tra ve doi tuong BoLamSachBongDa goc neu khoi tao qua quan he chua.
 
         Tham so:
@@ -478,7 +477,25 @@ class BoPhanTichLoiTheSanNha:
             "std_khan_gia",
         ]
         kq = kq[list(theo) + thu_tu_16_chi_so]
+        return self._sap_xep_ket_qua_tong_hop(kq, theo)
 
+    def _sap_xep_ket_qua_tong_hop(
+        self,
+        kq: pd.DataFrame,
+        theo: list[str],
+    ) -> pd.DataFrame:
+        """Sap xep bang tong hop theo thu tu tu nhien cua mua, giai doan va vong.
+
+        Tham so:
+            kq: Bang ket qua tong hop chua sap xep.
+            theo: Danh sach ten cot dung de phan nhom.
+
+        Tra ve:
+            DataFrame da sap xep va dat lai chi so tu 0.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         if "giai_doan" in theo:
             kq["giai_doan"] = pd.Categorical(
                 kq["giai_doan"],
@@ -908,3 +925,223 @@ class BoPhanTichLoiTheSanNha:
                 }
             )
         return pd.DataFrame(cac_hang, columns=cot_ra)
+
+    @staticmethod
+    def _so_thuc_an_toan(gia_tri: Any, mac_dinh: float = 0.0) -> float:
+        """Chuyen gia tri so sang float an toan, tranh None hoac NaN trong JSON.
+
+        Tham so:
+            gia_tri: Gia tri dau vao co the la so, None hoac NaN.
+            mac_dinh: Gia tri float du phong khi gia_tri thieu.
+
+        Tra ve:
+            Gia tri kieu float hop le.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        if gia_tri is None or pd.isna(gia_tri):
+            return float(mac_dinh)
+        return float(gia_tri)
+
+    def _trich_khoa_ap_luc_khan_dai(self) -> dict[str, int | float]:
+        """Trich xuat cac khoa phang ve cap dau co dinh va nguong khan gia.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien phang gom 14 chi so ap luc khan dai dang int hoac float.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        cap = self.phan_tich_cap_dau_co_dinh()
+        bang_nguong = self.tong_hop_nguong_khan_gia()
+        theo_cd = {dong["che_do"]: dong for _, dong in bang_nguong.iterrows()}
+        cd_trong = theo_cd.get("1_San_trong_COVID")
+        cd_hc = theo_cd.get("2_Han_che_2020")
+
+        return {
+            "so_cap_dau_co_dinh": int(cap["so_cap_dau"]),
+            "cap_dau_ha_truoc": float(cap["truoc_covid"]["home_advantage"]),
+            "cap_dau_ha_san_trong": float(cap["san_trong"]["home_advantage"]),
+            "cap_dau_ban_khach_truoc": float(cap["truoc_covid"]["ban_khach"]),
+            "cap_dau_ban_khach_san_trong": float(cap["san_trong"]["ban_khach"]),
+            "cap_dau_diem_khach_truoc": float(cap["truoc_covid"]["diem_khach"]),
+            "cap_dau_diem_khach_san_trong": float(cap["san_trong"]["diem_khach"]),
+            "so_tran_san_trong_covid": (
+                int(cd_trong["so_tran"]) if cd_trong is not None else 0
+            ),
+            "ha_san_trong_covid": self._so_thuc_an_toan(
+                cd_trong["home_advantage"] if cd_trong is not None else None
+            ),
+            "ban_khach_san_trong_covid": self._so_thuc_an_toan(
+                cd_trong["ban_khach_tb"] if cd_trong is not None else None
+            ),
+            "so_tran_han_che_2020": (
+                int(cd_hc["so_tran"]) if cd_hc is not None else 0
+            ),
+            "khan_gia_tb_han_che_2020": self._so_thuc_an_toan(
+                cd_hc["khan_gia_tb"] if cd_hc is not None else None
+            ),
+            "ha_han_che_2020": self._so_thuc_an_toan(
+                cd_hc["home_advantage"] if cd_hc is not None else None
+            ),
+            "ban_khach_han_che_2020": self._so_thuc_an_toan(
+                cd_hc["ban_khach_tb"] if cd_hc is not None else None
+            ),
+        }
+
+    def tom_tat_ket_qua(self) -> dict[str, object]:
+        """Tong hop tu dien phang cac con so trong tam tra loi cau hoi nghien cuu.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien phang (chi gom int, float, str; khong dict long hay None)
+            de ghi vao ket_qua/tom_tat.json.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        bang_gd = self.tong_hop_theo(["giai_doan"])
+        ha_gd = dict(zip(bang_gd["giai_doan"], bang_gd["home_advantage"]))
+        ld_gd = dict(zip(bang_gd["giai_doan"], bang_gd["ty_le_lap_day_tb"]))
+
+        bang_mua = self.tong_hop_theo(["season"])
+        dong_thap = bang_mua.loc[bang_mua["ty_le_thang_nha"].idxmin()]
+
+        nam_dong_cua = int(
+            self.cau_hinh.get("moc_thoi_gian", {}).get("nam_dong_cua", 2020)
+        )
+        ty_le_nam_dong_cua: float | None = None
+        if nam_dong_cua in set(self.df["season"]):
+            df_dc = self[nam_dong_cua]
+            thang_dc = (df_dc["home_club_goals"] > df_dc["away_club_goals"]).mean()
+            ty_le_nam_dong_cua = round(float(thang_dc * 100.0), 2)
+
+        # Fallback toi_thieu_tran=1 khi chay tren tap du lieu mau nho
+        bang_clb = self.xep_hang_clb()
+        if bang_clb.empty:
+            bang_clb = self.xep_hang_clb(toi_thieu_tran=1)
+        clb_top = str(bang_clb.iloc[0]["ten_clb"]) if not bang_clb.empty else ""
+        ha_top = (
+            float(bang_clb.iloc[0]["home_advantage"]) if not bang_clb.empty else 0.0
+        )
+
+        tuong_quan = self.tinh_tuong_quan_lap_day_va_diem()
+        bat_thuong = self.kiem_tra_bat_thuong_lap_day()
+
+        giai_giam_manh = ""
+        if "competition_id" in self.df.columns:
+            bang_cheo = self.bang_cheo_giai_dau_covid()
+            if (
+                "muc_giam_2020" in bang_cheo.columns
+                and bang_cheo["muc_giam_2020"].notna().any()
+            ):
+                dong_giam = bang_cheo.loc[bang_cheo["muc_giam_2020"].idxmin()]
+                giai_giam_manh = (
+                    f"{dong_giam['competition_id']} "
+                    f"({float(dong_giam['muc_giam_2020']):+.3f})"
+                )
+
+        bang_moi_giai = self.xep_hang_clb_theo_giai(top_moi_giai=1)
+        if bang_moi_giai.empty:
+            bang_moi_giai = self.xep_hang_clb_theo_giai(
+                toi_thieu_tran=1, top_moi_giai=1
+            )
+
+        kq: dict[str, object] = {
+            "tong_so_tran_phan_tich": int(len(self.df)),
+            "ty_le_thang_nha_chung": float(self.ty_le_thang_san_nha_chung),
+            "home_advantage_truoc_covid": self._so_thuc_an_toan(
+                ha_gd.get("Truoc_COVID")
+            ),
+            "home_advantage_chuyen_tiep_2019": self._so_thuc_an_toan(
+                ha_gd.get("Chuyen_tiep_2019")
+            ),
+            "home_advantage_gian_cach_2020": self._so_thuc_an_toan(
+                ha_gd.get("Gian_cach_2020")
+            ),
+            "home_advantage_sau_covid": self._so_thuc_an_toan(
+                ha_gd.get("Sau_COVID")
+            ),
+            "ty_le_lap_day_2019": self._so_thuc_an_toan(
+                ld_gd.get("Chuyen_tiep_2019")
+            ),
+            "ty_le_lap_day_2020": self._so_thuc_an_toan(
+                ld_gd.get("Gian_cach_2020")
+            ),
+            "ty_le_lap_day_sau_covid": self._so_thuc_an_toan(
+                ld_gd.get("Sau_COVID")
+            ),
+            "giai_giam_manh_nhat_2020": giai_giam_manh,
+            "mua_thang_nha_thap_nhat": int(dong_thap["season"]),
+            "ty_le_thang_nha_mua_thap_nhat": float(dong_thap["ty_le_thang_nha"]),
+            "clb_chenh_lech_cao_nhat": clb_top,
+            "muc_chenh_lech_cao_nhat": ha_top,
+            "tuong_quan_lap_day_r": float(tuong_quan["he_so_tuong_quan_r"]),
+            "so_tran_co_khan_gia_hop_le": int(tuong_quan["so_tran_hop_le"]),
+            "so_tran_lap_day_vuot_100": int(bat_thuong["so_tran_vuot_100"]),
+            "ty_le_lap_day_max": float(bat_thuong["ty_le_lap_day_max"]),
+        }
+
+        if ty_le_nam_dong_cua is not None:
+            kq["ty_le_thang_nha_nam_dong_cua"] = ty_le_nam_dong_cua
+
+        for _, dong in bang_moi_giai.iterrows():
+            ma_giai = str(dong["competition_id"]).strip().lower()
+            if ma_giai:
+                kq[f"top_1_{ma_giai}"] = (
+                    f"{dong['ten_clb']} ({float(dong['home_advantage']):+.3f})"
+                )
+
+        kq.update(self._trich_khoa_ap_luc_khan_dai())
+
+        if self._bo_lam_sach is not None:
+            kq["so_tran_truoc_loc_dau_vao"] = int(
+                len(self._bo_lam_sach)
+                + self._bo_lam_sach.so_dong_ngoai_pham_vi
+                + self._bo_lam_sach.so_dong_ngay_hong
+                + self._bo_lam_sach.so_dong_thieu_ban_thang
+                + self._bo_lam_sach.so_dong_trung
+            )
+            kq["so_tran_ngoai_pham_vi_da_loai"] = int(
+                self._bo_lam_sach.so_dong_ngoai_pham_vi
+            )
+        return kq
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop 16 chi so loi the san nha va khan gia theo danh sach cot.
+
+    Tham so:
+        df: Bang du lieu da lam sach.
+        theo: Danh sach ten cot dung de phan nhom (vi du ['giai_doan']).
+
+    Tra ve:
+        DataFrame moi, moi dong la mot nhom kem 16 chi so thong ke mo ta.
+
+    Ngoai le:
+        DuLieuRongError: Khi df truyen vao rong.
+        ThieuCotError: Khi df thieu cot bat buoc hoac cot trong theo khong co.
+    """
+    return BoPhanTichLoiTheSanNha(df).tong_hop_theo(theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra ve tu dien phang chua cac chi so trong tam tra loi cau hoi nghien cuu.
+
+    Tham so:
+        df: Bang du lieu da lam sach.
+
+    Tra ve:
+        Tu dien phang (chi gom int, float, str) phuc vu ghi ket_qua/tom_tat.json.
+
+    Ngoai le:
+        DuLieuRongError: Khi df truyen vao rong.
+        ThieuCotError: Khi df thieu cot bat buoc phuc vu phan tich.
+    """
+    return BoPhanTichLoiTheSanNha(df).tom_tat_ket_qua()

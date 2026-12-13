@@ -1,9 +1,7 @@
 """Truc quan hoa ket qua phan tich loi the san nha ra 5 tep anh PNG.
 
-[Nguoi phu trach: Tien (Data Analyst)]
-[Moc / Ngay: Tuan 13 (07/12 - 10/12)]
-[Task 3: Nap matplotlib theo co che tri hoan, doc cau hinh bieu do tu YAML,
- va ve du 5 bieu do h1..h5 phuc vu bao cao va thuyet trinh]
+Mo-dun nay nap matplotlib theo co che tri hoan (lazy import) va cung cap lop
+TrinhVeBieuDoBongDa cung ham ve_bieu_do de xuat 5 bieu do h1..h5.
 """
 
 from pathlib import Path
@@ -451,25 +449,20 @@ class TrinhVeBieuDoBongDa:
         plt.close(fig)
         return tep_ra
 
-    def ve_ap_luc_khan_dai_len_cau_thu(self, thu_muc_ra: str | Path) -> Path:
-        """Ve bieu do ap luc khan dai len cau thu (cap dau co dinh & nguong) (h5).
+    @staticmethod
+    def _ve_khung_cap_dau_co_dinh(ax: Any, cap: dict[str, Any]) -> None:
+        """Ve khung trai cua bieu do h5 so sanh cung cap dau truoc va trong COVID.
 
         Tham so:
-            thu_muc_ra: Duong dan thu muc luu tep PNG dau ra.
+            ax: Doi tuong Axes cua matplotlib cho khung con ben trai.
+            cap: Tu dien ket qua tu phan_tich_cap_dau_co_dinh().
 
         Tra ve:
-            Duong dan Path toi tep h5_ap_luc_khan_dai_len_cau_thu.png.
+            None.
 
         Ngoai le:
             Khong phat ra ngoai le.
         """
-        thu_muc = self._chuan_bi_thu_muc(thu_muc_ra)
-        cap = self.bo_phan_tich.phan_tich_cap_dau_co_dinh()
-        nguong = self.bo_phan_tich.tong_hop_nguong_khan_gia()
-
-        plt, Patch = _lay_pyplot()
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.6))
-
         nhom_x = [
             "Điểm TB\nĐội nhà",
             "Điểm TB\nĐội khách",
@@ -487,14 +480,14 @@ class TrinhVeBieuDoBongDa:
         ]
         x1 = [0.0, 1.0, 2.0]
         rong = 0.34
-        b1 = ax1.bar(
+        b1 = ax.bar(
             [v - rong / 2 for v in x1],
             truoc_vals,
             width=rong,
             color="#1B4F72",
             label="Có khán giả (Trước COVID)",
         )
-        b2 = ax1.bar(
+        b2 = ax.bar(
             [v + rong / 2 for v in x1],
             trong_vals,
             width=rong,
@@ -504,7 +497,7 @@ class TrinhVeBieuDoBongDa:
         for bar in list(b1) + list(b2):
             cao = bar.get_height()
             y_txt = cao + 0.03 if cao >= 0 else cao - 0.12
-            ax1.text(
+            ax.text(
                 bar.get_x() + bar.get_width() / 2,
                 y_txt,
                 f"{cao:.3f}",
@@ -515,12 +508,12 @@ class TrinhVeBieuDoBongDa:
 
         max_y1 = max([abs(v) for v in truoc_vals + trong_vals] + [1.2])
         min_y1 = min(truoc_vals + trong_vals + [0.0])
-        ax1.set_ylim(min(0.0, min_y1 * 1.25), max_y1 * 1.32)
-        ax1.set_xticks(x1)
-        ax1.set_xticklabels(nhom_x, fontsize=9)
-        ax1.set_xlabel("Chỉ số so sánh cùng cặp đấu", fontsize=9.5)
-        ax1.set_ylabel("Điểm trung bình mỗi trận (điểm/trận)", fontsize=9.5)
-        ax1.set_title(
+        ax.set_ylim(min(0.0, min_y1 * 1.25), max_y1 * 1.32)
+        ax.set_xticks(x1)
+        ax.set_xticklabels(nhom_x, fontsize=9)
+        ax.set_xlabel("Chỉ số so sánh cùng cặp đấu", fontsize=9.5)
+        ax.set_ylabel("Điểm trung bình mỗi trận (điểm/trận)", fontsize=9.5)
+        ax.set_title(
             f"Cùng {cap['so_cap_dau']} cặp đấu (A tiếp B tại sân A)\n"
             f"Bàn thắng: Nhà {cap['truoc_covid']['ban_nha']:.3f} -> "
             f"{cap['san_trong']['ban_nha']:.3f} | "
@@ -529,10 +522,29 @@ class TrinhVeBieuDoBongDa:
             fontsize=10,
             fontweight="bold",
         )
-        ax1.axhline(0.0, color="#7F8C8D", linewidth=0.8)
-        ax1.grid(axis="y", linestyle=":", alpha=0.6)
-        ax1.legend(loc="upper right", fontsize=8.5, frameon=True)
+        ax.axhline(0.0, color="#7F8C8D", linewidth=0.8)
+        ax.grid(axis="y", linestyle=":", alpha=0.6)
+        ax.legend(loc="upper right", fontsize=8.5, frameon=True)
 
+    @staticmethod
+    def _ve_khung_nguong_khan_gia(
+        ax: Any,
+        nguong: pd.DataFrame,
+        patch_cls: Any,
+    ) -> None:
+        """Ve khung phai cua bieu do h5 theo 5 che do mat do khan gia.
+
+        Tham so:
+            ax: Doi tuong Axes cua matplotlib cho khung con ben phai.
+            nguong: Bang ket qua tu tong_hop_nguong_khan_gia().
+            patch_cls: Lop matplotlib.patches.Patch de tao chu giai mau.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         nhan_dep = {
             "1_San_trong_COVID": "Sân trống\n(COVID)",
             "2_Han_che_2020": "Hạn chế\n(2020)",
@@ -553,7 +565,7 @@ class TrinhVeBieuDoBongDa:
                 mau_nguong.get(str(c), "#5D6D7E") for c in nguong["che_do"]
             ]
             ha_vals2 = nguong["home_advantage"].tolist()
-            bars2 = ax2.bar(nhan_x2, ha_vals2, color=mau_cot2)
+            bars2 = ax.bar(nhan_x2, ha_vals2, color=mau_cot2)
             for bar, ha_v, n_tr, bk_v in zip(
                 bars2,
                 ha_vals2,
@@ -562,7 +574,7 @@ class TrinhVeBieuDoBongDa:
             ):
                 cao = float(bar.get_height())
                 y_pos = max(cao, 0.0) + 0.015
-                ax2.text(
+                ax.text(
                     bar.get_x() + bar.get_width() / 2,
                     y_pos,
                     f"{ha_v:.3f}\n(n={n_tr})\nKhách {bk_v:.2f}b",
@@ -572,28 +584,50 @@ class TrinhVeBieuDoBongDa:
                 )
             max_y2 = max([abs(float(v)) for v in ha_vals2] + [0.6])
             min_y2 = min([float(v) for v in ha_vals2] + [0.0])
-            ax2.set_ylim(min(0.0, min_y2 * 1.25), max_y2 * 1.38)
+            ax.set_ylim(min(0.0, min_y2 * 1.25), max_y2 * 1.38)
         else:
-            ax2.set_ylim(0.0, 1.0)
+            ax.set_ylim(0.0, 1.0)
 
-        ax2.set_xlabel("Chế độ khán giả theo mật độ sân", fontsize=9.5)
-        ax2.set_ylabel("Home Advantage (điểm/trận)", fontsize=9.5)
-        ax2.set_title(
+        ax.set_xlabel("Chế độ khán giả theo mật độ sân", fontsize=9.5)
+        ax.set_ylabel("Home Advantage (điểm/trận)", fontsize=9.5)
+        ax.set_title(
             "Hiệu ứng công tắc ngưỡng theo mật độ khán giả\n"
             "(Vắng hẳn khán giả là sụt sâu; có khán giả là áp lực bật lại)",
             fontsize=10,
             fontweight="bold",
         )
         chu_giai_2 = [
-            Patch(facecolor="#C0392B", label="Sân trống hoàn toàn"),
-            Patch(facecolor="#E67E22", label="Mở cửa hạn chế 2020"),
-            Patch(facecolor="#2874A6", label="Có khán giả bình thường"),
+            patch_cls(facecolor="#C0392B", label="Sân trống hoàn toàn"),
+            patch_cls(facecolor="#E67E22", label="Mở cửa hạn chế 2020"),
+            patch_cls(facecolor="#2874A6", label="Có khán giả bình thường"),
         ]
-        ax2.legend(
+        ax.legend(
             handles=chu_giai_2, loc="upper right", fontsize=8.0, frameon=True
         )
-        ax2.axhline(0.0, color="#7F8C8D", linewidth=0.8)
-        ax2.grid(axis="y", linestyle=":", alpha=0.6)
+        ax.axhline(0.0, color="#7F8C8D", linewidth=0.8)
+        ax.grid(axis="y", linestyle=":", alpha=0.6)
+
+    def ve_ap_luc_khan_dai_len_cau_thu(self, thu_muc_ra: str | Path) -> Path:
+        """Ve bieu do ap luc khan dai len cau thu (cap dau co dinh & nguong) (h5).
+
+        Tham so:
+            thu_muc_ra: Duong dan thu muc luu tep PNG dau ra.
+
+        Tra ve:
+            Duong dan Path toi tep h5_ap_luc_khan_dai_len_cau_thu.png.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        thu_muc = self._chuan_bi_thu_muc(thu_muc_ra)
+        cap = self.bo_phan_tich.phan_tich_cap_dau_co_dinh()
+        nguong = self.bo_phan_tich.tong_hop_nguong_khan_gia()
+
+        plt, Patch = _lay_pyplot()
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.6))
+
+        self._ve_khung_cap_dau_co_dinh(ax1, cap)
+        self._ve_khung_nguong_khan_gia(ax2, nguong, Patch)
 
         fig.suptitle(
             "Bằng chứng sức ép khán đài lên cầu thủ "
@@ -631,7 +665,7 @@ class TrinhVeBieuDoBongDa:
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    """Ham cong khai (6/6) - lop vo mong ve du 5 bieu do PNG vao thu_muc_ra.
+    """Ve du 5 bieu do PNG vao thu_muc_ra tu DataFrame da lam sach.
 
     Tham so:
         df: Bang du lieu da lam sach gom cac cot phan tich bat buoc.
