@@ -8,6 +8,12 @@ from src.nhom22_loi_the_san_nha.lam_sach import(
     thong_ke_lam_sach,
     hop_nhat_cau_lac_bo
 )
+from src.nhom22_loi_the_san_nha.lop_co_so import(
+    DuLieuRongError,
+    ThieuCotError,
+    DuLieuKhongHopLeError
+)
+
 
 # Tao fixture de doc du lieu
 THU_MUC_MAU = Path(__file__).parent/ "du_lieu_mau"
@@ -56,4 +62,42 @@ def test_lam_sach_khong_dien_ban_thang_thieu(games):
     ket_qua = lam_sach(df)
 
     assert game_id not in ket_qua["game_id"].values
+
+
+# Test 4: Kiem tra DataFrame rong
+def test_lam_sach_du_lieu_rong():
+    df = pd.DataFrame()
+
+    with pytest.raises(DuLieuRongError):
+        lam_sach(df)
+
+# Test 5: Kiem tra thieu cot bat buoc
+def test_lam_sach_thieu_cot(games):
+    df = games.copy()
+
+    df = df.drop(columns=["game_id"])
+
+    with pytest.raises(ThieuCotError):
+        lam_sach(df)
+
+
+# Test 6: Kiem tra cot quan trong toan NaN
+def test_lam_sach_cot_toan_nan(games):
+    cot_quan_trong = [
+        "home_club_goals",
+        "away_club_goals",
+        "attendance"
+    ]
+
+    for cot in cot_quan_trong:
+        df = games.copy()
+        df[cot] = np.nan
+
+        with pytest.raises(DuLieuKhongHopLeError):
+            lam_sach(df)
+
+
+
+
+
 
