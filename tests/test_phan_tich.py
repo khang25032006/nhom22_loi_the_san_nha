@@ -1,10 +1,4 @@
-"""Kiem thu cac lop va ham phan tich trong phan_tich.py (du thuong va bien).
-
-[Nguoi phu trach: Tien (Data Analyst)]
-[Moc / Ngay: Tuan 13-14 (10/12 - 12/12)]
-[Task 4: 9 ca kiem thu cho tong_hop, __getitem__, >100%, xep_hang_theo_giai,
- cap_dau_co_dinh, nguong_khan_gia va tra_loi_cau_hoi]
-"""
+"""Kiem thu cac lop va ham phan tich trong mo-dun phan_tich.py."""
 
 import math
 from pathlib import Path

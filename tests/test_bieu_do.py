@@ -1,9 +1,4 @@
-"""Kiem thu chuc nang ve va xuat 5 tep anh PNG cua bieu_do.py.
-
-[Nguoi phu trach: Tien (Data Analyst)]
-[Moc / Ngay: Tuan 13-14 (10/12 - 12/12)]
-[Task 4: Kiem tra sinh du 5 anh PNG h1..h5 va ca bien DataFrame rong]
-"""
+"""Kiem thu chuc nang ve va xuat 5 tep anh PNG cua mo-dun bieu_do.py."""
 
 from pathlib import Path
 
