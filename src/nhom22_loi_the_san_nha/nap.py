@@ -82,10 +82,10 @@ class NapCauLacBoCsv(BoNapDuLieu):
     def __init__(self, duong_dan: str | Path,cau_hinh: dict | None = None) -> None:
 
         """Khoi tao bo nap du lieu cau lac bo 
-            Tham so : 
+            Tham so: 
                 duong_dan : duong den tep CSV CLB.
                 cau_hinh : Dictionary chua cau hinh he thong. 
-            Tra ve :
+            Tra ve:
                 None
             NgoaiLe:
                 CauHinhKhongHopLeError : Khi cau hinh khong hop le.
@@ -100,9 +100,9 @@ class NapCauLacBoCsv(BoNapDuLieu):
     def nap(self) -> pd.DataFrame:
 
         """Nap du lieu CLB va kiem tra khoa chinh
-        Tham so : 
+        Tham so: 
             Khong co tham so bo sung
-        Tra ve :
+        Tra ve:
             DataFrame chua du lieu tho cua cac CLB
         Ngoai le:
             LoiDuAnError: Khi khong tim thay tep CSV.
@@ -165,5 +165,16 @@ def _chon_bo_nap(duong_dan: str | Path) -> BoNapDuLieu:
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
-    """Nhan dien loai CSV theo header va tra ve DataFrame tho."""
+    """Nhan dien loai CSV theo header va tra ve DataFrame tho.
+    Tham so:
+        duong_dan: duong dan toi tep CSV can nap.
+
+    Tra ve:
+        DataFrame pandas tho tuong ung voi loai tep.
+
+    Ngoai le:
+        LoiDuAnError: khi tep khong ton tai hoac vi pham rang buoc.
+        DuLieuRongError: khi tep CSV rong.
+        ThieuCotError: khi thieu cot nhan dien hoac cot bat buoc.
+    """
     return _chon_bo_nap(duong_dan).nap()

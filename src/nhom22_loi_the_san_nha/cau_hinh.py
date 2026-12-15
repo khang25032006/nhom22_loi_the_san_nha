@@ -97,6 +97,8 @@ _CAU_HINH_DU_PHONG: dict[str, Any] = {
         "vong_giua_het": 28,
         "gioi_han_lap_day_phan_tram": 100.0,
         "ngay_bat_dau_dong_cua_2019": "2020-03-10",
+        "nguong_lap_day_vang": 50.0,
+        "nguong_lap_day_dong": 80.0,
     },
     "bieu_do": {"dpi": 150, "so_clb_hien_thi": 10, "top_noi_bat": 3, "top_moi_giai": 5},
     "ngau_nhien": {"seed": 2026},
@@ -223,9 +225,26 @@ def kiem_tra_cau_hinh(cau_hinh: dict[str, Any]) -> None:
     ):
         raise CauHinhKhongHopLeError("'gioi_han_lap_day_phan_tram' phai la so duong.")
 
+    if "ngay_bat_dau_dong_cua_2019" in nang_cao:
+        ngay_dc = nang_cao.get("ngay_bat_dau_dong_cua_2019")
+        if not isinstance(ngay_dc, str) or not ngay_dc.strip():
+            raise CauHinhKhongHopLeError(
+                "'ngay_bat_dau_dong_cua_2019' phai la chuoi YYYY-MM-DD."
+            )
+        try:
+            date.fromisoformat(ngay_dc.strip())
+        except ValueError as err:
+            raise CauHinhKhongHopLeError(
+                "'ngay_bat_dau_dong_cua_2019' khong dung dinh dang YYYY-MM-DD."
+            ) from err
+
     bieu_do = cau_hinh["bieu_do"]
     if not isinstance(bieu_do, dict) or int(bieu_do.get("dpi", 0)) < 72:
         raise CauHinhKhongHopLeError("'bieu_do.dpi' phai la so nguyen >= 72.")
+    if "top_moi_giai" in bieu_do:
+        top_mg = bieu_do.get("top_moi_giai")
+        if isinstance(top_mg, bool) or not isinstance(top_mg, int) or top_mg <= 0:
+            raise CauHinhKhongHopLeError("'bieu_do.top_moi_giai' phai la so nguyen > 0.")
 
     ngau_nhien = cau_hinh["ngau_nhien"]
     if not isinstance(ngau_nhien, dict) or not isinstance(ngau_nhien.get("seed"), int):
