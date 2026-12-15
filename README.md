@@ -23,17 +23,42 @@ Những CLB nào phụ thuộc vào sân nhà nhất (Thắng ở Sân nhà nhi�
 - **Giấy phép:** Dataset `davidcariboo/player-scores` trên Kaggle được phát hành theo giấy phép **CC0 1.0 Public Domain**, cho phép sử dụng, chỉnh sửa và phân phối dữ liệu mà không yêu cầu ghi công tác giả. 
 
 ## CÁCH CHẠY
-1. Tải 2 files dữ liệu gốc `games.csv`, `clubs.csv` trên link [Google Drive](https://drive.google.com/drive/folders/1Msd0XeDc7ZkqqNhgYvlId7qMn8H1q1DG)
-và đặt hai tệp `games.csv`, `clubs.csv` vào thư mục `data/raw/`.
-2. Tạo môi trường ảo, cài thư viện, chạy kiểm thử và chạy pipeline:
+### 1. Tải mã nguồn
+```bash
+git clone https://github.com/khang25032006/nhom22_loi_the_san_nha.git
+cd nhom22_loi_the_san_nha
+```
+### 2. Tải dữ liệu gốc
+Tải hai tệp `games.csv` và `clubs.csv` từ Google Drive:
+🔗 https://drive.google.com/drive/folders/1Msd0XeDc7ZkqqNhgYvlId7qMn8H1q1DG
+Đặt hai tệp vào thư mục:
+```text
+data/raw/
+├── clubs.csv
+└── games.csv
+```
+### 3. Tạo môi trường ảo và cài đặt thư viện
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q
-python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
-Có thể chạy từng giai đoạn riêng lẻ: `nap`, `lam-sach`, `phan-tich`, `bieu-do`.
+### 4. Chạy kiểm thử
+```powershell
+pytest -q
+```
+### 5. Chạy toàn bộ pipeline
+```powershell
+python chay.py --giai-doan tat_ca --cau_hinh cau_hinh.yaml
+```
+### 6. Chạy từng giai đoạn riêng lẻ (tùy chọn)
+```powershell
+python chay.py --giai-doan nap --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan lam_sach --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan phan_tich --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan bieu_do --cau_hinh cau_hinh.yaml
+```
+Kết quả được lưu trong thư mục `ket_qua/`.
 
 ## CẤU TRÚC THƯ MỤC
 ```
