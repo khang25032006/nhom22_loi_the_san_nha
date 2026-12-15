@@ -1,15 +1,23 @@
 import argparse
 import logging
+import argparse
+import json
+import logging
 from pathlib import Path
 import random
 import sys
+import time
 from typing import Any
 import numpy as np
 import pandas as pd
 
 from src.nhom22_loi_the_san_nha.cau_hinh import tai_cau_hinh
-from src.nhom22_loi_the_san_nha.lop_co_so import LoiDuAnError
+from src.nhom22_loi_the_san_nha.lop_co_so import DuLieuRongError, LoiDuAnError
 from src.nhom22_loi_the_san_nha.nap import NapCauLacBoCsv, NapTranDauCsv
+from src.nhom22_loi_the_san_nha import thong_ke_lam_sach
+from src.nhom22_loi_the_san_nha.lam_sach import BoLamSachBongDa, hop_nhat_cau_lac_bo
+from src.nhom22_loi_the_san_nha.bieu_do import TrinhVeBieuDoBongDa
+from src.nhom22_loi_the_san_nha.phan_tich import BoPhanTichLoiTheSanNha
 
 
 def phan_tich_tham_so(args: list[str] | None = None) -> argparse.Namespace:
@@ -58,7 +66,7 @@ def thiet_lap_logging(duong_dan_log: Path) -> logging.Logger:
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
 
-    handler = logging.FileHandler(duong_dan_log, mode="a", encoding="utf-8")
+    handler = logging.FileHandler(duong_dan_log, mode="w", encoding="utf-8")
     dinh_dang = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
     handler.setFormatter(dinh_dang)
     logger.addHandler(handler)
@@ -106,6 +114,237 @@ def chay_giai_doan_nap(
     print("[xong] nap")
     return df_games, df_clubs
 
+def chay_giai_doan_lam_sach(
+    df_games: pd.DataFrame,
+    df_clubs: pd.DataFrame,
+    cau_hinh: dict[str, Any],
+    logger: logging.Logger,
+) -> tuple[BoLamSachBongDa, dict[str, int]]:
+    """Double Merge hai nguon, lam sach va luu vao data/processed/.
+
+    Tham so:
+        df_games: DataFrame tran dau tho.
+        df_clubs: DataFrame cau lac bo tho.
+        cau_hinh: tu dien cau hinh he thong.
+        logger: doi tuong ghi nhat ky.
+
+    Tra ve:
+        Cap (doi_tuong_bo_lam_sach, thong_ke_4_khoa).
+
+    Ngoai le:
+        LoiDuAnError: khi du lieu khong hop le hoac merge sai.
+    """
+    df_ghep, tk_ghep = hop_nhat_cau_lac_bo(df_games, df_clubs)
+    logger.info(
+        "[merge] Vao=%d tran (%d CLB), ra=%d, lech_khoa=%d (nha=%d, khach=%d, ma_le=%d).",
+        len(df_games),
+        len(df_clubs),
+        len(df_ghep),
+        tk_ghep["lech_bat_ky"],
+        tk_ghep["lech_nha"],
+        tk_ghep["lech_khach"],
+        tk_ghep["so_ma_clb_le"],
+    )
+
+    bo_lam_sach = BoLamSachBongDa(df_ghep, cau_hinh=cau_hinh)
+    df_sach = bo_lam_sach.lam_sach()
+    thong_ke = thong_ke_lam_sach(df_ghep, df_sach)
+
+    so_du_lieu_loi = (
+        bo_lam_sach.so_dong_ngay_hong
+        + bo_lam_sach.so_dong_thieu_ban_thang
+        + bo_lam_sach.so_dong_trung
+    )
+    logger.info(
+        "[lam-sach] %s | vao=%d, ra=%d, ngoai_pham_vi=%d, "
+        "du_lieu_loi=%d (ngay_hong=%d, thieu_ty_so=%d, trung=%d) | Thong ke=%s",
+        repr(bo_lam_sach),
+        len(df_ghep),
+        len(bo_lam_sach),
+        bo_lam_sach.so_dong_ngoai_pham_vi,
+        so_du_lieu_loi,
+        bo_lam_sach.so_dong_ngay_hong,
+        bo_lam_sach.so_dong_thieu_ban_thang,
+        bo_lam_sach.so_dong_trung,
+        thong_ke,
+    )
+
+    tep_sach = Path(cau_hinh["duong_dan"]["processed"])
+    tep_sach.parent.mkdir(parents=True, exist_ok=True)
+    df_sach.to_csv(tep_sach, index=False, encoding="utf-8")
+    print("[xong] lam-sach")
+    return bo_lam_sach, thong_ke
+
+def chay_giai_doan_phan_tich(
+    nguon_sach: BoLamSachBongDa | pd.DataFrame,
+    cau_hinh: dict[str, Any],
+    logger: logging.Logger,
+) -> tuple[BoPhanTichLoiTheSanNha, dict[str, object], list[str]]:
+    """Phan tich tong hop va xuat 8 bang CSV vao ket_qua/bang/.
+
+    Tham so:
+        nguon_sach: doi tuong BoLamSachBongDa hoac DataFrame sach.
+        cau_hinh: tu dien cau hinh he thong.
+        logger: doi tuong ghi nhat ky.
+
+    Tra ve:
+        Bo ba (bo_phan_tich, ket_qua_tra_loi_cau_hoi, danh_sach_bang_csv).
+
+    Ngoai le:
+        LoiDuAnError: khi du lieu rong hoac thieu cot.
+    """
+    bo_pt = BoPhanTichLoiTheSanNha(nguon_sach, cau_hinh=cau_hinh)
+    thu_muc_bang = Path(cau_hinh["duong_dan"]["thu_muc_bang"])
+    thu_muc_bang.mkdir(parents=True, exist_ok=True)
+
+    b1 = bo_pt.tong_hop_theo(["season"])
+    b2 = bo_pt.tong_hop_theo(["giai_doan"])
+    b3 = bo_pt.xep_hang_clb()
+    b4 = bo_pt.bang_cheo_giai_dau_covid()
+    b5 = bo_pt.tong_hop_theo(["nhom_vong_dau"])
+    b6 = bo_pt.xep_hang_clb_theo_giai()
+    b7 = bo_pt.tong_hop_nguong_khan_gia()
+    cap_co_dinh = bo_pt.phan_tich_cap_dau_co_dinh()
+    b8 = pd.DataFrame(
+        [
+            {"trang_thai": ten, "so_cap_dau": cap_co_dinh["so_cap_dau"], **cap_co_dinh[khoa]}
+            for ten, khoa in [
+                ("Truoc_COVID", "truoc_covid"),
+                ("San_trong", "san_trong"),
+                ("Chenh_lech", "chenh_lech"),
+            ]
+        ]
+    )
+
+    ds_tep = [
+        ("b1_theo_mua.csv", b1),
+        ("b2_theo_giai_doan_covid.csv", b2),
+        ("b3_top_clb.csv", b3),
+        ("b4_bang_cheo_5_giai_covid.csv", b4),
+        ("b5_theo_vong_dau.csv", b5),
+        ("b6_top5_clb_moi_giai.csv", b6),
+        ("b7_nguong_khan_gia.csv", b7),
+        ("b8_cap_dau_co_dinh.csv", b8),
+    ]
+    ds_duong_dan: list[str] = []
+    for ten_tep, bang in ds_tep:
+        tep = thu_muc_bang / ten_tep
+        bang.to_csv(tep, index=False, encoding="utf-8")
+        ds_duong_dan.append(tep.as_posix())
+
+    nam_dong_cua = int(cau_hinh["moc_thoi_gian"]["nam_dong_cua"])
+    if nam_dong_cua in set(bo_pt.df["season"]):
+        df_dc = bo_pt[nam_dong_cua]
+        logger.info("[phan-tich] Trich xuat bo_phan_tich[%d]: %d tran.", nam_dong_cua, len(df_dc))
+
+    ket_qua = bo_pt.tom_tat_ket_qua()
+    logger.info(
+        "[phan-tich] vao=%d tran, ra=%d bang CSV, loai=0 | lap_day>100%%=%d tran (max=%.2f%%).",
+        len(bo_pt.df),
+        len(ds_duong_dan),
+        ket_qua["so_tran_lap_day_vuot_100"],
+        ket_qua["ty_le_lap_day_max"],
+    )
+    print("[xong] phan-tich")
+    return bo_pt, ket_qua, ds_duong_dan
+
+def chay_giai_doan_bieu_do(
+    nguon_ve: BoPhanTichLoiTheSanNha | pd.DataFrame,
+    cau_hinh: dict[str, Any],
+    logger: logging.Logger,
+) -> list[str]:
+    """Ve va luu 5 anh PNG vao ket_qua/hinh/ bang quan he chua 3 tang OOP.
+
+    Tham so:
+        nguon_ve: doi tuong BoPhanTichLoiTheSanNha hoac DataFrame sach.
+        cau_hinh: tu dien cau hinh he thong.
+        logger: doi tuong ghi nhat ky.
+
+    Tra ve:
+        Danh sach duong dan POSIX toi cac tep anh PNG vua sinh.
+
+    Ngoai le:
+        LoiDuAnError: khi du lieu rong hoac thieu cot.
+    """
+    bo_pt = (
+        nguon_ve
+        if isinstance(nguon_ve, BoPhanTichLoiTheSanNha)
+        else BoPhanTichLoiTheSanNha(nguon_ve, cau_hinh=cau_hinh)
+    )
+    thu_muc_hinh = Path(cau_hinh["duong_dan"]["thu_muc_hinh"])
+    ds_anh = TrinhVeBieuDoBongDa(bo_pt).ve_tat_ca(thu_muc_hinh)
+    ds_duong_dan = [p.as_posix() for p in ds_anh]
+    logger.info(
+        "[bieu-do] vao=%d tran, ra=%d anh PNG, loai=0 tai %s.",
+        len(bo_pt.df),
+        len(ds_anh),
+        thu_muc_hinh,
+    )
+    print("[xong] bieu-do")
+    return ds_duong_dan
+
+
+def ghi_tom_tat_json(
+    cau_hinh: dict[str, Any],
+    so_dong_tho: int,
+    so_dong_sach: int,
+    thong_ke: dict[str, int],
+    ket_qua: dict[str, object],
+    ds_hinh: list[str],
+    ds_bang: list[str],
+    thoi_gian_giay: float,
+) -> None:
+    """Ghi tep ket_qua/tom_tat.json ma hoa UTF-8 dung khuon Muc 5.4.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh he thong.
+        so_dong_tho: so dong du lieu tho ban dau.
+        so_dong_sach: so dong du lieu sach sau loc.
+        thong_ke: tu dien 4 khoa tu thong_ke_lam_sach.
+        ket_qua: tu dien ket qua tu tom_tat_ket_qua.
+        ds_hinh: danh sach duong dan anh PNG.
+        ds_bang: danh sach duong dan bang CSV.
+        thoi_gian_giay: tong thoi gian chay tinh bang giay.
+
+    Tra ve:
+        None.
+
+    Ngoai le:
+        Khong phat ra ngoai le.
+    """
+    tep_json = Path(cau_hinh["duong_dan"]["tom_tat"])
+    tep_json.parent.mkdir(parents=True, exist_ok=True)
+    dd = cau_hinh["duong_dan"]
+    noi_dung = {
+        "nhom": "22",
+        "thanh_vien": ["24110116_Khang", "24110142_Dat", "24110105_Tien"],
+        "cau_hoi": (
+            "Trong giai đoạn 2014/15–2025/26 tại 5 giải bóng đá hàng đầu châu Âu "
+            "(GB1, ES1, IT1, L1, FR1), khán giả có thật sự gây sức ép tâm lý lên "
+            "cầu thủ (làm biến động lợi thế sân nhà qua trước, chuyển tiếp 2019, "
+            "đóng cửa 2020 và sau COVID-19; làm thay đổi điểm số và bàn thắng của "
+            "đội khách trên cùng cặp đấu và theo ngưỡng khán giả ra sao), liên hệ "
+            "thế nào với vòng đấu và những CLB nào phụ thuộc sân nhà nhất?"
+        ),
+        "nguon_du_lieu": [
+            {"ten": "ket qua tran dau", "loai": "csv", "duong_dan": dd["tran_dau"]},
+            {"ten": "thong tin cau lac bo", "loai": "csv", "duong_dan": dd["clb"]},
+        ],
+        "so_dong_tho": so_dong_tho,
+        "so_dong_sach": so_dong_sach,
+        "thong_ke_lam_sach": thong_ke,
+        "ket_qua": ket_qua,
+        "hinh": ds_hinh,
+        "bang": ds_bang,
+        "seed": int(cau_hinh["ngau_nhien"]["seed"]),
+        "phien_ban_python": (
+            f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+        ),
+        "thoi_gian_chay_giay": round(thoi_gian_giay, 2),
+    }
+    tep_json.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 
 def main(args: list[str] | None = None) -> int:
     """Ham dieu phoi chinh bat toan bo ngoai le va tra ma thoat chuan CLI.
@@ -129,14 +368,38 @@ def main(args: list[str] | None = None) -> int:
         np.random.seed(seed)
         logger.info("Bat dau chay giai doan '%s'.", tham_so.giai_doan)
 
+        bat_dau = time.perf_counter()
         if tham_so.giai_doan == "nap":
             chay_giai_doan_nap(cau_hinh, logger)
-            return 0
-
-        raise LoiDuAnError(
-            f"Giai doan '{tham_so.giai_doan}' dang cho tich hop "
-            "lam_sach.py (10/12) va phan_tich.py/bieu_do.py (12/12)."
-        )
+        elif tham_so.giai_doan == "lam-sach":
+            df_g, df_c = chay_giai_doan_nap(cau_hinh, logger)
+            chay_giai_doan_lam_sach(df_g, df_c, cau_hinh, logger)
+        elif tham_so.giai_doan == "phan-tich":
+            df_sach = _doc_bang_sach_tu_dia(cau_hinh["duong_dan"]["processed"])
+            chay_giai_doan_phan_tich(df_sach, cau_hinh, logger)
+        elif tham_so.giai_doan == "bieu-do":
+            df_sach = _doc_bang_sach_tu_dia(cau_hinh["duong_dan"]["processed"])
+            chay_giai_doan_bieu_do(df_sach, cau_hinh, logger)
+        else:
+            df_g, df_c = chay_giai_doan_nap(cau_hinh, logger)
+            bo_ls, thong_ke = chay_giai_doan_lam_sach(df_g, df_c, cau_hinh, logger)
+            bo_pt, ket_qua, ds_bang = chay_giai_doan_phan_tich(
+                bo_ls, cau_hinh, logger
+            )
+            ds_hinh = chay_giai_doan_bieu_do(bo_pt, cau_hinh, logger)
+            thoi_gian = time.perf_counter() - bat_dau
+            ghi_tom_tat_json(
+                cau_hinh=cau_hinh,
+                so_dong_tho=len(df_g),
+                so_dong_sach=len(bo_ls),
+                thong_ke=thong_ke,
+                ket_qua=ket_qua,
+                ds_hinh=ds_hinh,
+                ds_bang=ds_bang,
+                thoi_gian_giay=thoi_gian,
+            )
+            logger.info("Hoan tat toan bo pipeline trong %.2f giay.", thoi_gian)
+        return 0   
     except (LoiDuAnError, OSError, Exception) as loi:
         if logger is not None:
             logger.error("Loi khi chay '%s': %s", tham_so.giai_doan, loi)
