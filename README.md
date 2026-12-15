@@ -95,9 +95,9 @@ nhom22_loi_the_san_nha/
   - *Thí nghiệm trong cùng mùa `2019`:* Trước 10/03/2020 (`n=1.315`, `HA=0.436`) vs sau 10/03/2020 (`n=410`, `HA=0.190`, bàn khách `1.346`).
   - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà - hạng khách| <= 5`) sụt `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
 
-  ## Kết quả nổi bật
+## Kết quả nổi bật
+![h1_bien_dong_loi_the_san_nha](https://github.com/user-attachments/assets/92fa1a9a-e800-4563-a90e-959e2b0c1da2)
 
-![h1](https://github.com/khang25032006/nhom22_loi_the_san_nha/issues/26#issue-7034328309)
 
 ## Môi trường
 - **Hệ điều hành:** Windows 11
