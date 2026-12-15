@@ -733,8 +733,8 @@ class BoPhanTichLoiTheSanNha:
         nang_cao = self.cau_hinh.get("phan_tich_nang_cao", {})
         nam_ct = int(moc.get("nam_chuyen_tiep", 2019))
         nam_dc = int(moc.get("nam_dong_cua", 2020))
-        ngay_moc = str(nang_cao.get("ngay_bat_dau_dong_cua_2019", "2020-03-10"))
-
+        ngay_moc = str(nang_cao["ngay_bat_dau_dong_cua_2019"])
+        
         dong_2020 = (df_mr["season"] == nam_dc) & df_mr["attendance"].isna()
         if "date" not in df_mr.columns:
             return dong_2020

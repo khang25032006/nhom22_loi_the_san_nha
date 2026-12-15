@@ -168,6 +168,7 @@ def chay_giai_doan_lam_sach(
         bo_lam_sach.so_dong_trung,
         thong_ke,
     )
+    logger.info("So o kieu sai da chuan hoa: %d", bo_lam_sach.so_o_kieu_sai)
 
     tep_sach = Path(cau_hinh["duong_dan"]["processed"])
     tep_sach.parent.mkdir(parents=True, exist_ok=True)
