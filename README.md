@@ -56,7 +56,7 @@ nhom22_loi_the_san_nha/
 └── tai_lieu/           # DATA_CONTRACT.md, tu_dien_du_lieu.md, BAO_CAO.pdf, SLIDE.pdf
 ```
 
-## Danh sach lop
+## DANH SÁCH LỚP
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 | :--- | :--- | :--- |
 | `LoiDuAnError` (+ 4 lớp con) | `src/nhom22_loi_the_san_nha/lop_co_so.py` | Phân loại rõ các ngoại lệ nghiệp vụ cấu hình, dữ liệu rỗng, thiếu cột và giá trị không hợp lệ. |
@@ -68,7 +68,7 @@ nhom22_loi_the_san_nha/
 | `BoPhanTichLoiTheSanNha` | `src/nhom22_loi_the_san_nha/phan_tich.py` | Chứa `BoLamSachBongDa` để tổng hợp biến động lợi thế sân nhà qua COVID-19, xếp hạng CLB và phân tích tác động khán giả. |
 | `TrinhVeBieuDoBongDa` | `src/nhom22_loi_the_san_nha/bieu_do.py` | Chứa `BoPhanTichLoiTheSanNha` để vẽ và xuất 5 biểu đồ PNG (`h1`–`h5`) theo cấu hình `dpi` trong YAML. |
 
-## Quyet dinh lam sach du lieu
+## QUYẾT ĐỊNH LÀM SẠCH DỮ LIỆU
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 | :--- | :--- | :--- |
 | Thiếu giá trị `attendance` (`2.148/21.589` trận Top 5; riêng 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ `NaN` cho `attendance` + thêm cột cờ; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy sân hay biến trận thiếu tỷ số thành hòa `0-0`. |
