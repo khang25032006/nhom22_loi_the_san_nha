@@ -1,13 +1,13 @@
 # Phân tích biến động lợi thế sân nhà tại 5 giải bóng đá hàng đầu châu Âu (2014/15–2025/26)
 
 ## CÂU HỎI PHÂN TÍCH 
-Trong giai đoạn 2015/15 - 2025/26 tại 5 giải bóng đá hàng đầu Châu Âu: 
+Trong giai đoạn 2014/15 - 2025/26 tại 5 giải bóng đá hàng đầu Châu Âu: 
 GB1: Premier League (Anh)
 ES1: La Liga (Tây Ban Nha)
 IT1: Serie A (Ý)
 L1: Bundesliga (Đức)
 FR1: Ligue 1 (Pháp)
-Lợi thế sân nhà (Trung Bình bàn thắng Đội A tại sân A - Trung Bình bàn thắng Đội A tại sân khách) biến động như thế nào trong các giai đoạn: 
+Lợi thế sân nhà (Điểm trung bình sân nhà - Điểm trung bình sân khách), kèm theo hiệu số bàn thắng biến động như thế nào trong các giai đoạn: 
 Trước COVID
 Trong COVID - Các sân vận động hạn chế (đóng cửa) đón khán giả
 Sau COVID - Giai đoạn hồi phục
@@ -20,7 +20,7 @@ Những CLB nào phụ thuộc vào sân nhà nhất (Thắng ở Sân nhà nhi�
 ## NGUỒN DỮ LIỆU 
 - **Nguồn 1 (`data/raw/games.csv`):** 88.958 trận đấu (23 cột), lọc 5 giải và 12 mùa `2014–2025` được **21.589 trận**.
 - **Nguồn 2 (`data/raw/clubs.csv`):** 796 câu lạc bộ (17 cột), ghép hai lần (**Double Merge**) theo `home_club_id` và `away_club_id` để lấy tên CLB chuẩn, sức chứa sân (`home_stadium_seats`) và cân đối chuyển nhượng ròng - Chênh lệch thu chi chuyển nhượng (`home_net_transfer_record`).
-- **Giấy phép:** Dataset `davidcariboo/player-scores` trên Kaggle được phát hành theo giấy phép **CC0 1.0 Public Domain**, cho phép sử dụng, chỉnh sửa và phân phối dữ liệu mà không yêu cầu ghi công tác giả.. 
+- **Giấy phép:** Dataset `davidcariboo/player-scores` trên Kaggle được phát hành theo giấy phép **CC0 1.0 Public Domain**, cho phép sử dụng, chỉnh sửa và phân phối dữ liệu mà không yêu cầu ghi công tác giả. 
 
 ## CÁCH CHẠY
 1. Tải 2 files dữ liệu gốc `games.csv`, `clubs.csv` trên link Drive: 
@@ -52,7 +52,7 @@ nhom22_loi_the_san_nha/
 │   ├── phan_tich.py
 │   └── bieu_do.py
 ├── tests/              # __init__.py (chay pytest -q o goc), du_lieu_mau/ va 5 tep test (31 tests)
-├── notebooks/          # 1.0-khao-sat-ban-dau.ipynb, 2.0-co-che-tam-ly-va-kiem-dinh.ipynb
+├── notebooks/          # 1.0-khao-sat-ban-dau.ipynb, 2.0-kiem-dinh.ipynb
 ├── ket_qua/            # hinh/ (5 PNG), bang/ (8 CSV), tom_tat.json, nhat_ky.log
 └── tai_lieu/           # DATA_CONTRACT.md, tu_dien_du_lieu.md, BAO_CAO.pdf, SLIDE.pdf
 ```
@@ -92,7 +92,7 @@ nhom22_loi_the_san_nha/
 - **Bằng chứng sức ép khán giả lên cầu thủ (`b7_nguong_khan_gia.csv`, `b8_cap_dau_co_dinh.csv` & `h5`):**
   - *Khóa `1.477` cặp đấu y hệt (A tiếp B tại sân A):* Sân trống COVID làm điểm đội nhà giảm (`1.626 → 1.425`), trong khi **đội khách tăng cả bàn thắng (`1.200 → 1.359`) lẫn điểm số (`1.128 → 1.321`)**, đẩy Home Advantage sụt **78.9%** (`0.498 → 0.105`).
   - *Hiệu ứng công tắc ngưỡng:* Sân trống `2.081` trận (`HA = 0.134`, khách `1.335` bàn) vs `155` trận mở cửa hạn chế TB `3.856` người năm `2020` (`HA` bật lại **`0.561`**, khách `1.232` bàn). Ngoài COVID sân `>95%` hay đón đội khách mạnh (thứ hạng TB `9.46`), lý giải vì sao tương quan tuyến tính đơn biến bị kéo phẳng (`r = -0.0179`).
-- **Kiểm chứng chuyên sâu (`notebooks/2.0-co-che-tam-ly-va-kiem-dinh.ipynb`):**
+- **Kiểm chứng chuyên sâu (`notebooks/2.0-kiem-dinh.ipynb`):**
   - *Thí nghiệm trong cùng mùa `2019`:* Trước 10/03/2020 (`n=1.315`, `HA=0.436`) vs sau 10/03/2020 (`n=410`, `HA=0.190`, bàn khách `1.346`).
   - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà - hạng khách| <= 5`) sụt `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
 
