@@ -1,7 +1,7 @@
 # Phân tích biến động lợi thế sân nhà tại 5 giải bóng đá hàng đầu châu Âu (2014/15–2025/26)
 
 ## CÂU HỎI PHÂN TÍCH 
-Trong giai đoạn 2014/15 - 2025/26 tại 5 giải bóng đá hàng đầu Châu Âu: 
+Trong giai đoạn 2014/15-2025/26 tại 5 giải bóng đá hàng đầu Châu Âu: 
 GB1: Premier League (Anh)
 ES1: La Liga (Tây Ban Nha)
 IT1: Serie A (Ý)
@@ -23,8 +23,7 @@ Những CLB nào phụ thuộc vào sân nhà nhất (Thắng ở Sân nhà nhi�
 - **Giấy phép:** Dataset `davidcariboo/player-scores` trên Kaggle được phát hành theo giấy phép **CC0 1.0 Public Domain**, cho phép sử dụng, chỉnh sửa và phân phối dữ liệu mà không yêu cầu ghi công tác giả. 
 
 ## CÁCH CHẠY
-1. Tải 2 files dữ liệu gốc `games.csv`, `clubs.csv` trên link Drive: 
-`https://drive.google.com/drive/folders/1Msd0XeDc7ZkqqNhgYvlId7qMn8H1q1DG` 
+1. Tải 2 files dữ liệu gốc `games.csv`, `clubs.csv` trên link [Google Drive](https://drive.google.com/drive/folders/1Msd0XeDc7ZkqqNhgYvlId7qMn8H1q1DG)
 và đặt hai tệp `games.csv`, `clubs.csv` vào thư mục `data/raw/`.
 2. Tạo môi trường ảo, cài thư viện, chạy kiểm thử và chạy pipeline:
 ```powershell
@@ -72,10 +71,10 @@ nhom22_loi_the_san_nha/
 ## Quyet dinh lam sach du lieu
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 | :--- | :--- | :--- |
-| Thiếu giá trị `attendance` (`2.148/21.589` trận Top-5; riêng 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ `NaN` cho `attendance` + thêm cột cờ; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy sân hay biến trận thiếu tỷ số thành hòa `0-0`. |
+| Thiếu giá trị `attendance` (`2.148/21.589` trận Top 5; riêng 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ `NaN` cho `attendance` + thêm cột cờ; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy sân hay biến trận thiếu tỷ số thành hòa `0-0`. |
 | Sai kiểu dữ liệu ở `date` (chuỗi `str`) và `home_net_transfer_record` (chuỗi tiền tệ `+€5.90m`, `€-25.00m`, `+€900k`) | Ép `date` sang `datetime64[ns]`, tách chuỗi tiền tệ sang số thực triệu EUR (`kieu_sai = 43.178`) | Chuẩn hóa kiểu thời gian và kiểu số thực thống nhất để tính toán và đối chiếu bất biến. |
-| Chuỗi danh mục `round` (`"1. Matchday"`, 128 giá trị ngoài Top-5) & bất thường lấp đầy `> 100%` (`633` trận, tối đa `584%`) | Regex `re.compile` tách `so_vong` (dùng phân tích vòng đầu/giữa/cuối); giữ giá trị gốc và thêm cột cắt ngưỡng trần `100%` + ghi log | Dùng trực tiếp `so_vong` trong phân tích giai đoạn mùa và minh bạch sai lệch do sức chứa hiện tại / sân trung lập. |
-| Lệch khóa giữa `88.958` trận và `796` CLB (`15.610` trận ngoài Top-5 lệch ít nhất 1 khóa) | Kiểm tra trước bằng `set`, Double Merge (`validate="many_to_one"`, `indicator=True`), ghi nhật ký chi tiết | Tránh mất/nhân đôi dòng âm thầm; sau khi lọc Top-5 tỷ lệ khớp đạt `100%`. |
+| Chuỗi danh mục `round` (`"1. Matchday"`, 128 giá trị ngoài Top 5) & bất thường lấp đầy `> 100%` (`633` trận, tối đa `584%`) | Regex `re.compile` tách `so_vong` (dùng phân tích vòng đầu/giữa/cuối); giữ giá trị gốc và thêm cột cắt ngưỡng trần `100%` + ghi log | Dùng trực tiếp `so_vong` trong phân tích giai đoạn mùa và minh bạch sai lệch do sức chứa hiện tại / sân trung lập. |
+| Lệch khóa giữa `88.958` trận và `796` CLB (`15.610` trận ngoài Top 5 lệch ít nhất 1 khóa) | Kiểm tra trước bằng `set`, Double Merge (`validate="many_to_one"`, `indicator=True`), ghi nhật ký chi tiết | Tránh mất/nhân đôi dòng âm thầm; sau khi lọc Top 5 tỷ lệ khớp đạt `100%`. |
 
 ## KẾT QUẢ CHÍNH
 - **Tổng số trận phân tích:** `21.589` trận (`2014/15–2025/26`), tỷ lệ thắng sân nhà chung **`44.15%`**.
@@ -95,6 +94,10 @@ nhom22_loi_the_san_nha/
 - **Kiểm chứng chuyên sâu (`notebooks/2.0-kiem-dinh.ipynb`):**
   - *Thí nghiệm trong cùng mùa `2019`:* Trước 10/03/2020 (`n=1.315`, `HA=0.436`) vs sau 10/03/2020 (`n=410`, `HA=0.190`, bàn khách `1.346`).
   - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà - hạng khách| <= 5`) sụt `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
+  
+  ## Kết quả nổi bật
+
+![Home Advantage](ket_qua/hinh/h1_bien_dong_loi_the_san_nha.png)
 
 ## Môi trường
 - **Hệ điều hành:** Windows 11
