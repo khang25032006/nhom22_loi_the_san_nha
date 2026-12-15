@@ -276,11 +276,19 @@ class TrinhVeBieuDoBongDa:
         """
         thu_muc = self._chuan_bi_thu_muc(thu_muc_ra)
         bang_gd = self.bo_phan_tich.tong_hop_theo(["giai_doan"])
+        pham_vi = self.bo_phan_tich.cau_hinh.get("pham_vi", {})
+        moc = self.bo_phan_tich.cau_hinh.get("moc_thoi_gian", {})
+        mua_dau = int(pham_vi.get("mua_dau", 2014))
+        mua_cuoi = int(pham_vi.get("mua_cuoi", 2025))
+        truoc_den = int(moc.get("truoc_covid_den", 2018))
+        nam_ct = int(moc.get("nam_chuyen_tiep", 2019))
+        nam_dc = int(moc.get("nam_dong_cua", 2020))
+        sau_tu = int(moc.get("sau_covid_tu", 2021))
         ten_dep = {
-            "Truoc_COVID": "Trước COVID\n(2014-2018)",
-            "Chuyen_tiep_2019": "Chuyển tiếp\n(2019)",
-            "Gian_cach_2020": "Đóng cửa\n(2020)",
-            "Sau_COVID": "Sau COVID\n(2021-2025)",
+            "Truoc_COVID": f"Trước COVID\n({mua_dau}-{truoc_den})",
+            "Chuyen_tiep_2019": f"Chuyển tiếp\n({nam_ct})",
+            "Gian_cach_2020": f"Đóng cửa\n({nam_dc})",
+            "Sau_COVID": f"Sau COVID\n({sau_tu}-{mua_cuoi})",
         }
         nhan_x = [ten_dep.get(str(g), str(g)) for g in bang_gd["giai_doan"]]
         mau_sac_map = {
@@ -531,6 +539,7 @@ class TrinhVeBieuDoBongDa:
         ax: Any,
         nguong: pd.DataFrame,
         patch_cls: Any,
+        cau_hinh: dict[str, Any],
     ) -> None:
         """Ve khung phai cua bieu do h5 theo 5 che do mat do khan gia.
 
@@ -538,6 +547,7 @@ class TrinhVeBieuDoBongDa:
             ax: Doi tuong Axes cua matplotlib cho khung con ben phai.
             nguong: Bang ket qua tu tong_hop_nguong_khan_gia().
             patch_cls: Lop matplotlib.patches.Patch de tao chu giai mau.
+            cau_hinh: Tu dien cau hinh chua nguong_lap_day_vang va dong.
 
         Tra ve:
             None.
@@ -545,19 +555,34 @@ class TrinhVeBieuDoBongDa:
         Ngoai le:
             Khong phat ra ngoai le.
         """
+        nang_cao = cau_hinh.get("phan_tich_nang_cao", {})
+        moc = cau_hinh.get("moc_thoi_gian", {})
+        nam_dc = int(moc.get("nam_dong_cua", 2020))
+        nguong_vang = float(nang_cao.get("nguong_lap_day_vang", 50.0))
+        nguong_dong = float(nang_cao.get("nguong_lap_day_dong", 80.0))
+        moc_vang = (
+            str(int(nguong_vang)) if nguong_vang.is_integer() else f"{nguong_vang:g}"
+        )
+        moc_dong = (
+            str(int(nguong_dong)) if nguong_dong.is_integer() else f"{nguong_dong:g}"
+        )
+        khoa_vang = f"3_Vang_<{moc_vang}%"
+        khoa_tb = f"4_Trung_binh_{moc_vang}_{moc_dong}%"
+        khoa_dong = f"5_Dong_>={moc_dong}%"
+
         nhan_dep = {
             "1_San_trong_COVID": "Sân trống\n(COVID)",
-            "2_Han_che_2020": "Hạn chế\n(2020)",
-            "3_Vang_<50%": "Vắng\n(<50%)",
-            "4_Trung_binh_50_80%": "Trung bình\n(50-80%)",
-            "5_Dong_>=80%": "Đông\n(>=80%)",
+            "2_Han_che_2020": f"Hạn chế\n({nam_dc})",
+            khoa_vang: f"Vắng\n(<{moc_vang}%)",
+            khoa_tb: f"Trung bình\n({moc_vang}-{moc_dong}%)",
+            khoa_dong: f"Đông\n(>={moc_dong}%)",
         }
         mau_nguong = {
             "1_San_trong_COVID": "#C0392B",
             "2_Han_che_2020": "#E67E22",
-            "3_Vang_<50%": "#2E86C1",
-            "4_Trung_binh_50_80%": "#2874A6",
-            "5_Dong_>=80%": "#1B4F72",
+            khoa_vang: "#2E86C1",
+            khoa_tb: "#2874A6",
+            khoa_dong: "#1B4F72",
         }
         if not nguong.empty:
             nhan_x2 = [nhan_dep.get(str(c), str(c)) for c in nguong["che_do"]]
@@ -627,7 +652,9 @@ class TrinhVeBieuDoBongDa:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.6))
 
         self._ve_khung_cap_dau_co_dinh(ax1, cap)
-        self._ve_khung_nguong_khan_gia(ax2, nguong, Patch)
+        self._ve_khung_nguong_khan_gia(
+            ax2, nguong, Patch, self.bo_phan_tich.cau_hinh
+        )
 
         fig.suptitle(
             "Bằng chứng sức ép khán đài lên cầu thủ "

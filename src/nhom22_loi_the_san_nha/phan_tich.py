@@ -29,14 +29,6 @@ _THU_TU_4_GIAI_DOAN = [
     "Sau_COVID",
 ]
 
-_THU_TU_5_NGUONG = [
-    "1_San_trong_COVID",
-    "2_Han_che_2020",
-    "3_Vang_<50%",
-    "4_Trung_binh_50_80%",
-    "5_Dong_>=80%",
-]
-
 
 class HoSoCauLacBo:
     """Lop thuc the luu thong ke thi dau san nha va san khach cua mot CLB."""
@@ -868,16 +860,32 @@ class BoPhanTichLoiTheSanNha:
         )
         binh_thuong = (~san_trong) & (df_mr["season"] != nam_dc)
         occ = df_mr["ty_le_lap_day_cat_nguong"]
+        nang_cao = self.cau_hinh.get("phan_tich_nang_cao", {})
+        nguong_vang = float(nang_cao.get("nguong_lap_day_vang", 50.0))
+        nguong_dong = float(nang_cao.get("nguong_lap_day_dong", 80.0))
+        moc_vang = (
+            str(int(nguong_vang)) if nguong_vang.is_integer() else f"{nguong_vang:g}"
+        )
+        moc_dong = (
+            str(int(nguong_dong)) if nguong_dong.is_integer() else f"{nguong_dong:g}"
+        )
+        thu_tu_5_nguong = [
+            "1_San_trong_COVID",
+            "2_Han_che_2020",
+            f"3_Vang_<{moc_vang}%",
+            f"4_Trung_binh_{moc_vang}_{moc_dong}%",
+            f"5_Dong_>={moc_dong}%",
+        ]
 
         df_mr["che_do"] = np.select(
             [
                 san_trong,
                 han_che_2020,
-                binh_thuong & occ.notna() & (occ < 50.0),
-                binh_thuong & occ.notna() & (occ < 80.0),
-                binh_thuong & occ.notna() & (occ >= 80.0),
+                binh_thuong & occ.notna() & (occ < nguong_vang),
+                binh_thuong & occ.notna() & (occ < nguong_dong),
+                binh_thuong & occ.notna() & (occ >= nguong_dong),
             ],
-            _THU_TU_5_NGUONG,
+            thu_tu_5_nguong,
             default="Khac",
         )
         hop_le = df_mr[df_mr["che_do"] != "Khac"]
@@ -897,7 +905,7 @@ class BoPhanTichLoiTheSanNha:
             return pd.DataFrame(columns=cot_ra)
 
         cac_hang: list[dict[str, Any]] = []
-        for che_do in _THU_TU_5_NGUONG:
+        for che_do in thu_tu_5_nguong:
             nhom = hop_le[hop_le["che_do"] == che_do]
             if nhom.empty:
                 continue
