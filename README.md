@@ -54,9 +54,9 @@ python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ### 6. Chạy từng giai đoạn riêng lẻ (tùy chọn)
 ```powershell
 python chay.py --giai-doan nap --cau-hinh cau_hinh.yaml
-python chay.py --giai-doan lam_sach --cau_hinh cau_hinh.yaml
-python chay.py --giai-doan phan_tich --cau_hinh cau_hinh.yaml
-python chay.py --giai-doan bieu_do --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan lam-sach --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan phan-tich --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan bieu-do --cau_hinh cau_hinh.yaml
 ```
 Kết quả được lưu trong thư mục `ket_qua/`.
 
