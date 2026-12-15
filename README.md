@@ -31,6 +31,7 @@ cd nhom22_loi_the_san_nha
 ### 2. Tải dữ liệu gốc
 Tải hai tệp `games.csv` và `clubs.csv` từ Google Drive:
 🔗 https://drive.google.com/drive/folders/1Msd0XeDc7ZkqqNhgYvlId7qMn8H1q1DG
+
 Đặt hai tệp vào thư mục:
 ```text
 data/raw/
