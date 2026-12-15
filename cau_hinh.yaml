@@ -61,6 +61,8 @@ phan_tich_nang_cao:
   vong_giua_het: 28
   gioi_han_lap_day_phan_tram: 100.0
   ngay_bat_dau_dong_cua_2019: "2020-03-10"
+  nguong_lap_day_vang: 50.0
+  nguong_lap_day_dong: 80.0
 
 bieu_do:
   dpi: 150
