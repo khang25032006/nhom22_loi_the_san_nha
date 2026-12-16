@@ -7,7 +7,7 @@ ES1: La Liga (Tây Ban Nha)
 IT1: Serie A (Ý)
 L1: Bundesliga (Đức)
 FR1: Ligue 1 (Pháp)
-Lợi thế sân nhà (Điểm trung bình sân nhà - Điểm trung bình sân khách), kèm theo hiệu số bàn thắng biến động như thế nào trong các giai đoạn: 
+Lợi thế sân nhà - Home Advantage(HA) (Điểm trung bình sân nhà - Điểm trung bình sân khách), kèm theo hiệu số bàn thắng biến động như thế nào trong các giai đoạn: 
 Trước COVID
 Trong COVID - Các sân vận động hạn chế (đóng cửa) đón khán giả
 Sau COVID - Giai đoạn hồi phục
@@ -54,10 +54,10 @@ python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 ### 6. Chạy từng giai đoạn riêng lẻ (tùy chọn)
 ```powershell
-python chay.py --giai-doan nap --cau-hinh cau_hinh.yaml
-python chay.py --giai-doan lam-sach --cau_hinh cau_hinh.yaml
-python chay.py --giai-doan phan-tich --cau_hinh cau_hinh.yaml
-python chay.py --giai-doan bieu-do --cau_hinh cau_hinh.yaml
+python chay.py --giai-doan nap
+python chay.py --giai-doan lam-sach
+python chay.py --giai-doan phan-tich
+python chay.py --giai-doan bieu-do
 ```
 Kết quả được lưu trong thư mục `ket_qua/`.
 
@@ -109,6 +109,7 @@ nhom22_loi_the_san_nha/
   - Chuyển tiếp `2019` (`n=1.725`, có khán giả `1.309`): Home Advantage **`0.377`** (hiệu số bàn `+0.296`: nhà `1.544` vs khách `1.248`), lấp đầy **`80.72%`**.
   - Đóng cửa `2020` (`n=1.826`, có khán giả chỉ **`155`** — thiếu `91.51%`): Home Advantage sụt xuống **`0.158`** (hiệu số bàn `+0.154`: nhà `1.478` vs khách `1.324`), lấp đầy **`12.67%`**.
   - Sau COVID (`2021–2025`, `n=8.908`): Home Advantage phục hồi **`0.373`** (hiệu số bàn `+0.283`), lấp đầy **`81.07%`**.
+  ![h1_bien_dong_loi_the_san_nha](https://github.com/user-attachments/assets/92fa1a9a-e800-4563-a90e-959e2b0c1da2)
 - **Theo vòng đấu (`b5_theo_vong_dau.csv`):** Home Advantage tăng dần từ đầu mùa (`0.385`, vòng 1–10) → giữa mùa (`0.410`, vòng 11–28) → cuối mùa (`0.414`, vòng 29+).
 - **Theo từng giải (`b4_bang_cheo_5_giai_covid.csv`):** So sánh giữa Trước COVID và năm 2020, Premier League (`GB1`) giảm sâu nhất (`-0.535`).
 - **Tương quan & Anomalies:** `r = -0.0179` (`n=19.441`); phát hiện `633` trận tỷ lệ lấp đầy `> 100%` (tối đa `584.0%`).
@@ -116,14 +117,10 @@ nhom22_loi_the_san_nha/
 - **CLB dẫn đầu từng giải (`b6_top5_clb_moi_giai.csv` & `h4`):** `FR1` (`SC Bastia +0.877`), `ES1` (`RCD Mallorca +0.860`), `L1` (`Borussia Mönchengladbach +0.672`), `IT1` (`FC Crotone +0.596`), `GB1` (`Newcastle United +0.579`).
 - **Bằng chứng sức ép khán giả lên cầu thủ (`b7_nguong_khan_gia.csv`, `b8_cap_dau_co_dinh.csv` & `h5`):**
   - *Khóa `1.477` cặp đấu y hệt (A tiếp B tại sân A):* Sân trống COVID làm điểm đội nhà giảm (`1.626 → 1.425`), trong khi **đội khách tăng cả bàn thắng (`1.200 → 1.359`) lẫn điểm số (`1.128 → 1.321`)**, đẩy Home Advantage sụt **78.9%** (`0.498 → 0.105`).
-  - *Hiệu ứng công tắc ngưỡng:* Sân trống `2.081` trận (`HA = 0.134`, khách `1.335` bàn) vs `155` trận mở cửa hạn chế TB `3.856` người năm `2020` (`HA` bật lại **`0.561`**, khách `1.232` bàn). Ngoài COVID sân `>95%` hay đón đội khách mạnh (thứ hạng TB `9.46`), lý giải vì sao tương quan tuyến tính đơn biến bị kéo phẳng (`r = -0.0179`).
+  - *Hiệu ứng có vs không khán giả:* Sân trống `2.081` trận (`HA = 0.134`, khách `1.335` bàn) vs `155` trận mở cửa hạn chế TB `3.856` người năm `2020` (`HA` bật lại **`0.561`**, khách `1.232` bàn). Ngoài COVID sân `>95%` hay đón đội khách mạnh (thứ hạng TB `9.46`), lý giải vì sao tương quan tuyến tính đơn biến bị kéo phẳng (`r = -0.0179`).
 - **Kiểm chứng chuyên sâu (`notebooks/2.0-kiem-dinh.ipynb`):**
   - *Thí nghiệm trong cùng mùa `2019`:* Trước 10/03/2020 (`n=1.315`, `HA=0.436`) vs sau 10/03/2020 (`n=410`, `HA=0.190`, bàn khách `1.346`).
   - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà - hạng khách| <= 5`) sụt `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
-
-## Kết quả nổi bật
-![h1_bien_dong_loi_the_san_nha](https://github.com/user-attachments/assets/92fa1a9a-e800-4563-a90e-959e2b0c1da2)
-
 
 ## Môi trường
 - **Hệ điều hành:** Windows 11
