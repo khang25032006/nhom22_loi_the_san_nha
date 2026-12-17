@@ -74,6 +74,8 @@ nhom22_loi_the_san_nha/
 │   ├── lop_co_so.py
 │   ├── nap.py
 │   ├── lam_sach.py
+│   ├── xep_hang.py
+│   ├── khan_gia.py
 │   ├── phan_tich.py
 │   └── bieu_do.py
 ├── tests/              # __init__.py (chay pytest -q o goc), du_lieu_mau/ va 5 tep test (31 tests)
@@ -90,8 +92,10 @@ nhom22_loi_the_san_nha/
 | `NapTranDauCsv` | `src/nhom22_loi_the_san_nha/nap.py` | Nạp CSV trận đấu tối ưu bộ nhớ bằng `usecols` và kiểm tra bàn thắng không âm. |
 | `NapCauLacBoCsv` | `src/nhom22_loi_the_san_nha/nap.py` | Nạp CSV câu lạc bộ và kiểm tra ràng buộc khóa chính `club_id` duy nhất, không rỗng. |
 | `BoLamSachBongDa` | `src/nhom22_loi_the_san_nha/lam_sach.py` | Làm sạch bất biến dữ liệu trận đấu, tách `so_vong`, chuẩn hóa ngày/tiền tệ và tính điểm bằng `np.select`. |
-| `HoSoCauLacBo` | `src/nhom22_loi_the_san_nha/phan_tich.py` | Đóng gói chỉ số sân nhà/khách của từng CLB kèm `__lt__` để xếp hạng bằng `sorted()`. |
-| `BoPhanTichLoiTheSanNha` | `src/nhom22_loi_the_san_nha/phan_tich.py` | Chứa `BoLamSachBongDa` để tổng hợp biến động lợi thế sân nhà qua COVID-19, xếp hạng CLB và phân tích tác động khán giả. |
+| `HoSoCauLacBo` | `src/nhom22_loi_the_san_nha/xep_hang.py` | Đóng gói chỉ số sân nhà/khách của từng CLB kèm `__lt__` để xếp hạng bằng `sorted()`. |
+| `BoXepHangCauLacBo` | `src/nhom22_loi_the_san_nha/xep_hang.py` | Xếp hạng Top CLB phụ thuộc sân nhà nhất chung cả 5 giải và Top 5 riêng cho từng giải. |
+| `BoPhanTichKhanGia` | `src/nhom22_loi_the_san_nha/khan_gia.py` | Phân tích tác động khán giả trên cặp đấu cố định, ngưỡng lấp đầy, tương quan `r` và bất thường `>100%`. |
+| `BoPhanTichLoiTheSanNha` | `src/nhom22_loi_the_san_nha/phan_tich.py` | Chứa `BoLamSachBongDa`, `BoXepHangCauLacBo`, `BoPhanTichKhanGia` để tổng hợp 4 giai đoạn COVID-19, vòng đấu và bảng chéo. |
 | `TrinhVeBieuDoBongDa` | `src/nhom22_loi_the_san_nha/bieu_do.py` | Chứa `BoPhanTichLoiTheSanNha` để vẽ và xuất 5 biểu đồ PNG (`h1`–`h5`) theo cấu hình `dpi` trong YAML. |
 
 ## QUYẾT ĐỊNH LÀM SẠCH DỮ LIỆU
