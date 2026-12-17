@@ -11,6 +11,26 @@ import pandas as pd
 from .phan_tich import BoPhanTichLoiTheSanNha
 
 
+_MAU_NAVY = "#1B4F72"
+_MAU_XANH = "#2874A6"
+_MAU_XANH_NHAT = "#5DADE2"
+_MAU_DO = "#C0392B"
+_MAU_CAM = "#D97706"
+_MAU_XANH_LA = "#1E8449"
+_MAU_XAM_NEN = "#F8FAFC"
+_MAU_VIEN_TRUC = "#94A3B8"
+_MAU_CHU_TRUC = "#334155"
+_MAU_LUOI = "#CBD5E1"
+
+_TEN_GIAI_DAY_DU = {
+    "ES1": "La Liga (ES1)",
+    "FR1": "Ligue 1 (FR1)",
+    "GB1": "Premier League (GB1)",
+    "IT1": "Serie A (IT1)",
+    "L1": "Bundesliga (L1)",
+}
+
+
 def _lay_pyplot() -> tuple[Any, Any]:
     """Nap matplotlib.pyplot voi backend Agg theo co che tri hoan (lazy import).
 
@@ -95,6 +115,84 @@ class TrinhVeBieuDoBongDa:
         thu_muc.mkdir(parents=True, exist_ok=True)
         return thu_muc
 
+    @staticmethod
+    def _dinh_dang_khung_truc(ax: Any, truc_luoi: str = "y") -> None:
+        """Thiet lap nen nhat, bo vien tren/phai va luoi phia sau cho khung ve.
+
+        Tham so:
+            ax: Doi tuong Axes cua matplotlib can dinh dang.
+            truc_luoi: Huong duong luoi nen ('y', 'x', hoac 'both').
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        ax.set_facecolor(_MAU_XAM_NEN)
+        ax.set_axisbelow(True)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color(_MAU_VIEN_TRUC)
+        ax.spines["left"].set_linewidth(0.9)
+        ax.spines["bottom"].set_color(_MAU_VIEN_TRUC)
+        ax.spines["bottom"].set_linewidth(0.9)
+        ax.tick_params(colors=_MAU_CHU_TRUC, labelsize=9)
+        ax.grid(
+            axis=truc_luoi,
+            linestyle="--",
+            linewidth=0.7,
+            color=_MAU_LUOI,
+            alpha=0.85,
+        )
+
+    @staticmethod
+    def _gan_nhan_diem_h1(
+        ax: Any,
+        mua: Any,
+        ha: Any,
+        tb_chung: float,
+        y_min: float,
+        vi_tri_day: int,
+    ) -> None:
+        """Gan nhan gia tri chong chong cheo cho cac diem tren bieu do h1.
+
+        Tham so:
+            ax: Doi tuong Axes cua matplotlib cho bieu do h1.
+            mua: Mang nam mua giai tren truc hoanh.
+            ha: Mang gia tri Home Advantage tren truc tung.
+            tb_chung: Gia tri trung binh toan giai doan de tranh trung duong net dut.
+            y_min: Can duoi truc tung hien tai.
+            vi_tri_day: Chi so mua dat gia tri thap nhat de to noi bat.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        the_nen = dict(
+            boxstyle="round,pad=0.16", facecolor="white", edgecolor="none", alpha=0.85
+        )
+        for i, (x_v, y_v) in enumerate(zip(mua, ha)):
+            la_day = y_v < tb_chung or (
+                0 < i < len(ha) - 1 and y_v < ha[i - 1] and y_v < ha[i + 1]
+            )
+            lech_y = -17 if (la_day and y_v - y_min > 0.12) else 9
+            mau_chu = _MAU_DO if i == vi_tri_day else _MAU_NAVY
+            ax.annotate(
+                f"{y_v:.3f}",
+                (x_v, y_v),
+                textcoords="offset points",
+                xytext=(0, lech_y),
+                ha="center",
+                fontsize=8.2,
+                fontweight="bold" if i == vi_tri_day else "normal",
+                color=mau_chu,
+                bbox=the_nen,
+                zorder=6,
+            )
+
     def ve_xu_huong_mua_giai(self, thu_muc_ra: str | Path) -> Path:
         """Ve bieu do duong bien dong Home Advantage qua cac mua giai (h1).
 
@@ -113,63 +211,114 @@ class TrinhVeBieuDoBongDa:
         nam_ct = float(moc.get("nam_chuyen_tiep", 2019))
         nam_dc = float(moc.get("nam_dong_cua", 2020))
 
+        mua = bang_mua["season"].to_numpy()
+        ha = bang_mua["home_advantage"].to_numpy(dtype=float)
+        tb_chung = float(ha.mean())
+        y_min = min(0.0, float(ha.min()) - 0.16)
+        y_max = max(float(ha.max()) * 1.28, 0.72)
+
         plt, _ = _lay_pyplot()
-        fig, ax = plt.subplots(figsize=(10, 5.2))
-        ax.plot(
-            bang_mua["season"],
-            bang_mua["home_advantage"],
-            marker="o",
-            linewidth=2.2,
-            color="#1B4F72",
-            label="Home Advantage (Home PPG - Away PPG)",
-        )
-        tb_chung = float(bang_mua["home_advantage"].mean())
-        ax.axhline(
-            tb_chung,
-            linestyle="--",
-            color="#7F8C8D",
-            linewidth=1.3,
-            label=f"Trung bình toàn giai đoạn ({tb_chung:.3f} điểm/trận)",
-        )
+        fig, ax = plt.subplots(figsize=(10.6, 5.5))
+        fig.patch.set_facecolor("white")
+        self._dinh_dang_khung_truc(ax, "y")
+
         ax.axvspan(
             nam_ct - 0.5,
             nam_dc + 0.5,
-            color="#F5B7B1",
-            alpha=0.35,
+            color="#FADBD8",
+            alpha=0.48,
+            zorder=1,
             label=f"Giai đoạn COVID-19 ({int(nam_ct)}-{int(nam_dc)})",
         )
-        for x_val, y_val in zip(bang_mua["season"], bang_mua["home_advantage"]):
-            ax.annotate(
-                f"{y_val:.3f}",
-                (x_val, y_val),
-                textcoords="offset points",
-                xytext=(0, 8),
-                ha="center",
-                fontsize=8,
-            )
+        for bien in (nam_ct - 0.5, nam_dc + 0.5):
+            ax.axvline(bien, color="#E6B0AA", linestyle="--", linewidth=0.9, zorder=1)
+        ax.fill_between(mua, max(0.0, y_min), ha, color=_MAU_XANH, alpha=0.10, zorder=2)
+        ax.axhline(
+            tb_chung, linestyle="--", color="#64748B", linewidth=1.4, zorder=3,
+            label=f"Trung bình 12 mùa ({tb_chung:.3f} điểm/trận)",
+        )
+        ax.plot(
+            mua,
+            ha,
+            marker="o",
+            markersize=7.2,
+            markerfacecolor="white",
+            markeredgecolor=_MAU_NAVY,
+            markeredgewidth=2.1,
+            linewidth=2.4,
+            color=_MAU_NAVY,
+            zorder=4,
+            label="Home Advantage (Điểm nhà - Điểm khách)",
+        )
+        vi_tri_day = int(ha.argmin())
+        ax.scatter(
+            [mua[vi_tri_day]], [ha[vi_tri_day]], s=95, color=_MAU_DO, zorder=5,
+            label=f"Đáy mùa {int(mua[vi_tri_day])} ({ha[vi_tri_day]:.3f})",
+        )
+        self._gan_nhan_diem_h1(ax, mua, ha, tb_chung, y_min, vi_tri_day)
 
-        y_min = min(0.0, float(bang_mua["home_advantage"].min()) - 0.15)
-        y_max = max(float(bang_mua["home_advantage"].max()) * 1.24, 0.7)
         if y_min < 0:
-            ax.axhline(0.0, color="#ABB2B9", linewidth=0.9)
-
+            ax.axhline(0.0, color=_MAU_VIEN_TRUC, linewidth=0.9)
         ax.set_title(
             "Biến động Lợi thế Sân nhà (Home Advantage) theo Mùa giải",
-            fontsize=12,
-            fontweight="bold",
+            fontsize=13, fontweight="bold", color=_MAU_NAVY, pad=12,
         )
-        ax.set_xlabel("Mùa giải (năm bắt đầu)", fontsize=10)
-        ax.set_ylabel("Chênh lệch điểm sân nhà - khách (điểm/trận)", fontsize=10)
+        ax.set_xlabel("Mùa giải (năm bắt đầu)", fontsize=10, color=_MAU_CHU_TRUC)
+        ax.set_ylabel(
+            "Chênh lệch điểm sân nhà - khách (điểm/trận)",
+            fontsize=10,
+            color=_MAU_CHU_TRUC,
+        )
         ax.set_ylim(bottom=y_min, top=y_max)
-        ax.set_xticks(bang_mua["season"])
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
-        ax.legend(loc="upper right", fontsize=8.5)
+        ax.set_xticks(mua)
+        ax.legend(
+            loc="upper right",
+            fontsize=8.4,
+            facecolor="white",
+            edgecolor=_MAU_LUOI,
+            framealpha=0.95,
+        )
         fig.tight_layout()
 
         tep_ra = thu_muc / "h1_bien_dong_loi_the_san_nha.png"
-        fig.savefig(tep_ra, dpi=self.dpi)
+        fig.savefig(tep_ra, dpi=self.dpi, facecolor="white")
         plt.close(fig)
         return tep_ra
+
+    @staticmethod
+    def _gan_nhan_h2(ax: Any, bars: Any, top_n: pd.DataFrame, k_noi_bat: int) -> None:
+        """Gan nhan so lieu ben phai cot va in dam Top CLB noi bat tren h2.
+
+        Tham so:
+            ax: Doi tuong Axes cua matplotlib cho bieu do h2.
+            bars: Tap BarContainer tra ve tu ax.barh().
+            top_n: DataFrame danh sach Top CLB da sap xep nguoc de ve.
+            k_noi_bat: So CLB noi bat can to mau do va in dam.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        n_bars = len(top_n)
+        for idx, (bar, ha_val, n_tran) in enumerate(
+            zip(bars, top_n["home_advantage"], top_n["so_tran"])
+        ):
+            la_noi_bat = idx >= n_bars - k_noi_bat
+            ax.text(
+                max(bar.get_width(), 0.0) + 0.016,
+                bar.get_y() + bar.get_height() / 2,
+                f"{ha_val:+.3f} ({n_tran} trận)",
+                va="center",
+                fontsize=8.6,
+                fontweight="bold" if la_noi_bat else "normal",
+                color=_MAU_DO if la_noi_bat else _MAU_CHU_TRUC,
+            )
+        for idx, nhan in enumerate(ax.get_yticklabels()):
+            if idx >= n_bars - k_noi_bat:
+                nhan.set_fontweight("bold")
+                nhan.set_color(_MAU_NAVY)
 
     def ve_top_clb_chenh_lech(self, thu_muc_ra: str | Path) -> Path:
         """Ve bieu do cot ngang Top CLB chenh lech cao nhat voi chu giai 2 mau (h2).
@@ -185,9 +334,7 @@ class TrinhVeBieuDoBongDa:
         """
         thu_muc = self._chuan_bi_thu_muc(thu_muc_ra)
         bang_clb = self.bo_phan_tich.xep_hang_clb()
-        nguong_hien = int(
-            self.bo_phan_tich.cau_hinh.get("pham_vi", {}).get("toi_thieu_tran", 100)
-        )
+        nguong_hien = int(self.bo_phan_tich.cau_hinh.get("pham_vi", {}).get("toi_thieu_tran", 100))
         if bang_clb.empty:
             bang_clb = self.bo_phan_tich.xep_hang_clb(toi_thieu_tran=1)
             nguong_hien = 1
@@ -195,72 +342,176 @@ class TrinhVeBieuDoBongDa:
         top_n = bang_clb.head(self.so_clb_hien_thi).iloc[::-1]
         n_bars = len(top_n)
         k_noi_bat = min(self.top_noi_bat, n_bars)
-        mau_cot = [
-            "#C0392B" if idx >= n_bars - k_noi_bat else "#2874A6"
-            for idx in range(n_bars)
-        ]
+        mau_cot = [_MAU_DO if i >= n_bars - k_noi_bat else _MAU_XANH for i in range(n_bars)]
+        df_goc = self.bo_phan_tich.df
+        tb_chung = float((df_goc["home_points"] - df_goc["away_points"]).mean())
 
         plt, Patch = _lay_pyplot()
-        fig, ax = plt.subplots(figsize=(10, 5.5))
+        fig, ax = plt.subplots(figsize=(10.6, 5.8))
+        fig.patch.set_facecolor("white")
+        self._dinh_dang_khung_truc(ax, "x")
+
         nhan_y = [
-            f"{dong['ten_clb']} ({dong['competition_id']})"
-            if dong.get("competition_id")
-            else str(dong["ten_clb"])
-            for _, dong in top_n.iterrows()
+            f"#{n_bars - i}  {d['ten_clb']} ({d['competition_id']})"
+            if d.get("competition_id")
+            else f"#{n_bars - i}  {d['ten_clb']}"
+            for i, (_, d) in enumerate(top_n.iterrows())
         ]
-        bars = ax.barh(nhan_y, top_n["home_advantage"], color=mau_cot)
-        for bar, ha_val, n_tran in zip(
-            bars, top_n["home_advantage"], top_n["so_tran"]
-        ):
-            x_txt = max(bar.get_width(), 0.0) + 0.015
-            ax.text(
-                x_txt,
-                bar.get_y() + bar.get_height() / 2,
-                f"{ha_val:+.3f} ({n_tran} trận)",
-                va="center",
-                fontsize=8.5,
-            )
+        bars = ax.barh(
+            nhan_y,
+            top_n["home_advantage"],
+            color=mau_cot,
+            height=0.66,
+            edgecolor="white",
+            linewidth=0.9,
+            zorder=3,
+        )
+        duong_tb = ax.axvline(
+            tb_chung,
+            linestyle="--",
+            color="#64748B",
+            linewidth=1.4,
+            zorder=4,
+            label=f"TB toàn giải ({tb_chung:+.3f})",
+        )
+        self._gan_nhan_h2(ax, bars, top_n, k_noi_bat)
 
         ax.set_title(
-            f"Top {n_bars} CLB có Lợi thế Sân nhà lớn nhất "
-            f"(tối thiểu {nguong_hien} trận)",
-            fontsize=12,
+            f"Top {n_bars} CLB có Lợi thế Sân nhà lớn nhất (tối thiểu {nguong_hien} trận)",
+            fontsize=13,
             fontweight="bold",
-            pad=26,
+            color=_MAU_NAVY,
+            pad=28,
         )
         ax.set_xlabel(
-            "Chênh lệch điểm sân nhà - sân khách (điểm/trận)", fontsize=10
+            "Chênh lệch điểm sân nhà - sân khách (điểm/trận)",
+            fontsize=10,
+            color=_MAU_CHU_TRUC,
         )
-        ax.set_ylabel("Câu lạc bộ", fontsize=10)
+        ax.set_ylabel("Câu lạc bộ", fontsize=10, color=_MAU_CHU_TRUC)
         min_x = float(top_n["home_advantage"].min()) if not top_n.empty else 0.0
         max_x = float(top_n["home_advantage"].max()) if not top_n.empty else 1.0
         x_left = min(0.0, min_x * 1.15)
         if x_left < 0:
-            ax.axvline(0.0, color="#7F8C8D", linewidth=0.9)
-        ax.set_xlim(left=x_left, right=max(max_x * 1.28, 1.0))
-        ax.grid(axis="x", linestyle=":", alpha=0.6)
+            ax.axvline(0.0, color=_MAU_VIEN_TRUC, linewidth=0.9)
+        ax.set_xlim(left=x_left, right=max(max_x * 1.30, 1.0))
 
         chu_giai = [
-            Patch(
-                facecolor="#C0392B",
-                label=f"Top {k_noi_bat} CLB phụ thuộc sân nhà nhất",
-            ),
-            Patch(facecolor="#2874A6", label="Các CLB còn lại trong Top"),
+            Patch(facecolor=_MAU_DO, label=f"Top {k_noi_bat} CLB phụ thuộc nhất"),
+            Patch(facecolor=_MAU_XANH, label="Các CLB còn lại trong Top"),
+            duong_tb,
         ]
         ax.legend(
             handles=chu_giai,
             loc="lower center",
             bbox_to_anchor=(0.5, 1.01),
-            ncol=2,
+            ncol=3,
             frameon=False,
-            fontsize=8.5,
+            fontsize=8.6,
         )
         fig.tight_layout()
 
         tep_ra = thu_muc / "h2_top_clb_chenh_lech.png"
-        fig.savefig(tep_ra, dpi=self.dpi)
+        fig.savefig(tep_ra, dpi=self.dpi, facecolor="white")
         plt.close(fig)
         return tep_ra
+
+    @staticmethod
+    def _ve_hai_khung_h3(
+        ax1: Any,
+        ax2: Any,
+        bang_gd: pd.DataFrame,
+        nhan_x: list[str],
+        mau_cot: list[str],
+    ) -> None:
+        """Ve 2 subplot cho bieu do h3 (Home Advantage va Ty le lap day 4 giai doan).
+
+        Tham so:
+            ax1: Khung con ben trai ve Home Advantage.
+            ax2: Khung con ben phai ve ty le lap day khan dai.
+            bang_gd: DataFrame ket qua tong hop theo giai_doan.
+            nhan_x: Danh sach nhan truc X cho 4 giai doan.
+            mau_cot: Danh sach ma mau tuong ung voi 4 giai doan.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        ha_vals = bang_gd["home_advantage"]
+        bars1 = ax1.bar(
+            nhan_x, ha_vals, color=mau_cot, width=0.56, edgecolor="white", linewidth=1.1
+        )
+        ha_truoc_s = bang_gd.loc[bang_gd["giai_doan"] == "Truoc_COVID", "home_advantage"]
+        ha_truoc = float(ha_truoc_s.iloc[0]) if not ha_truoc_s.empty else 0.0
+        for gd, bar, val in zip(bang_gd["giai_doan"], bars1, ha_vals):
+            cao = float(bar.get_height())
+            nhan_ha = f"{val:.3f}"
+            if str(gd) == "Gian_cach_2020" and ha_truoc > 0:
+                pct = ((float(val) - ha_truoc) / ha_truoc) * 100.0
+                nhan_ha = f"{val:.3f}\n({pct:+.1f}%)"
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2,
+                cao + 0.015 if cao >= 0 else cao - 0.08,
+                nhan_ha,
+                ha="center",
+                fontsize=8.6,
+                fontweight="bold" if str(gd) == "Gian_cach_2020" else "normal",
+                color=_MAU_DO if str(gd) == "Gian_cach_2020" else _MAU_CHU_TRUC,
+            )
+        if ha_truoc > 0:
+            ax1.axhline(
+                ha_truoc,
+                color=_MAU_NAVY,
+                linestyle="--",
+                linewidth=1.1,
+                label=f"Mốc Trước COVID ({ha_truoc:.3f})",
+            )
+            ax1.legend(loc="upper right", fontsize=8.2, facecolor="white")
+        y1_min = min(0.0, float(ha_vals.min()) * 1.35)
+        if y1_min < 0:
+            ax1.axhline(0.0, color=_MAU_VIEN_TRUC, linewidth=0.9)
+        ax1.set_title(
+            "Lợi thế sân nhà qua 4 giai đoạn", fontsize=11, fontweight="bold", color=_MAU_NAVY
+        )
+        ax1.set_xlabel("Giai đoạn", fontsize=9.5, color=_MAU_CHU_TRUC)
+        ax1.set_ylabel("Chênh lệch điểm (điểm/trận)", fontsize=9.5, color=_MAU_CHU_TRUC)
+        ax1.set_ylim(y1_min, max(float(ha_vals.max()) * 1.28, 0.65))
+
+        gia_tri_ld = bang_gd["ty_le_lap_day_tb"].fillna(0.0)
+        bars2 = ax2.bar(
+            nhan_x, gia_tri_ld, color=mau_cot, width=0.56, edgecolor="white", linewidth=1.1
+        )
+        for gd, bar, val, n_co, n_tong in zip(
+            bang_gd["giai_doan"],
+            bars2,
+            gia_tri_ld,
+            bang_gd["so_tran_co_khan_gia"],
+            bang_gd["so_tran"],
+        ):
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + 1.8,
+                f"{val:.1f}%\n(n={n_co}/{n_tong})",
+                ha="center",
+                fontsize=8.2,
+                fontweight="bold" if str(gd) == "Gian_cach_2020" else "normal",
+                color=_MAU_DO if str(gd) == "Gian_cach_2020" else _MAU_CHU_TRUC,
+            )
+        ax2.axhline(
+            100.0, color="#64748B", linestyle="--", linewidth=1.0, label="Mức 100% sức chứa"
+        )
+        ax2.legend(loc="upper right", fontsize=8.2, facecolor="white")
+        ax2.set_title(
+            "Tỷ lệ lấp đầy khán đài (tách 2019 & 2020)",
+            fontsize=11,
+            fontweight="bold",
+            color=_MAU_NAVY,
+        )
+        ax2.set_xlabel("Giai đoạn", fontsize=9.5, color=_MAU_CHU_TRUC)
+        ax2.set_ylabel("Tỷ lệ lấp đầy sân (% sức chứa)", fontsize=9.5, color=_MAU_CHU_TRUC)
+        ax2.set_ylim(0, max(float(gia_tri_ld.max()) * 1.28, 114.0))
 
     def ve_lap_day_va_loi_the(self, thu_muc_ra: str | Path) -> Path:
         """Ve hai subplot tach rieng cho 4 giai doan COVID (tach 2019 vs 2020) (h3).
@@ -276,91 +527,127 @@ class TrinhVeBieuDoBongDa:
         """
         thu_muc = self._chuan_bi_thu_muc(thu_muc_ra)
         bang_gd = self.bo_phan_tich.tong_hop_theo(["giai_doan"])
+        pham_vi = self.bo_phan_tich.cau_hinh.get("pham_vi", {})
+        moc = self.bo_phan_tich.cau_hinh.get("moc_thoi_gian", {})
+        nam_ct = int(moc.get("nam_chuyen_tiep", 2019))
+        nam_dc = int(moc.get("nam_dong_cua", 2020))
+        mua_dau = int(pham_vi.get("mua_dau", 2014))
+        tc_den = int(moc.get("truoc_covid_den", 2018))
+        sc_tu = int(moc.get("sau_covid_tu", 2021))
+        mua_cuoi = int(pham_vi.get("mua_cuoi", 2025))
         ten_dep = {
-            "Truoc_COVID": "Trước COVID\n(2014-2018)",
-            "Chuyen_tiep_2019": "Chuyển tiếp\n(2019)",
-            "Gian_cach_2020": "Đóng cửa\n(2020)",
-            "Sau_COVID": "Sau COVID\n(2021-2025)",
+            "Truoc_COVID": f"Trước COVID\n({mua_dau}-{tc_den})",
+            "Chuyen_tiep_2019": f"Chuyển tiếp\n({nam_ct})",
+            "Gian_cach_2020": f"Đóng cửa\n({nam_dc})",
+            "Sau_COVID": f"Sau COVID\n({sc_tu}-{mua_cuoi})",
         }
         nhan_x = [ten_dep.get(str(g), str(g)) for g in bang_gd["giai_doan"]]
-        mau_sac_map = {
-            "Truoc_COVID": "#2E86C1",
-            "Chuyen_tiep_2019": "#E67E22",
-            "Gian_cach_2020": "#C0392B",
-            "Sau_COVID": "#27AE60",
+        mau_map = {
+            "Truoc_COVID": _MAU_XANH,
+            "Chuyen_tiep_2019": _MAU_CAM,
+            "Gian_cach_2020": _MAU_DO,
+            "Sau_COVID": _MAU_XANH_LA,
         }
-        mau_cot = [mau_sac_map.get(str(g), "#5D6D7E") for g in bang_gd["giai_doan"]]
+        mau_cot = [mau_map.get(str(g), "#64748B") for g in bang_gd["giai_doan"]]
 
-        plt, _ = _lay_pyplot()
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.0))
+        plt, Patch = _lay_pyplot()
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 5.5))
+        fig.patch.set_facecolor("white")
+        self._dinh_dang_khung_truc(ax1, "y")
+        self._dinh_dang_khung_truc(ax2, "y")
+        self._ve_hai_khung_h3(ax1, ax2, bang_gd, nhan_x, mau_cot)
 
-        ha_vals = bang_gd["home_advantage"]
-        bars1 = ax1.bar(
-            nhan_x,
-            ha_vals,
-            color=mau_cot,
-            label="Home Advantage (điểm/trận)",
-        )
-        for bar, val in zip(bars1, ha_vals):
-            cao = float(bar.get_height())
-            y_txt = cao + 0.015 if cao >= 0 else cao - 0.055
-            ax1.text(
-                bar.get_x() + bar.get_width() / 2,
-                y_txt,
-                f"{val:.3f}",
-                ha="center",
-                fontsize=9,
-            )
-        y1_min = min(0.0, float(ha_vals.min()) * 1.32)
-        y1_max = max(float(ha_vals.max()) * 1.25, 0.6)
-        if y1_min < 0:
-            ax1.axhline(0.0, color="#7F8C8D", linewidth=0.9)
-        ax1.set_title("Lợi thế sân nhà qua 4 giai đoạn", fontsize=11, fontweight="bold")
-        ax1.set_xlabel("Giai đoạn", fontsize=9.5)
-        ax1.set_ylabel("Chênh lệch điểm (điểm/trận)", fontsize=9.5)
-        ax1.set_ylim(y1_min, y1_max)
-        ax1.legend(loc="upper right", fontsize=8.5)
-        ax1.grid(axis="y", linestyle=":", alpha=0.6)
-
-        gia_tri_ld = bang_gd["ty_le_lap_day_tb"].fillna(0.0)
-        bars2 = ax2.bar(
-            nhan_x,
-            gia_tri_ld,
-            color=mau_cot,
-            label="Lấp đầy TB (attendance / home_stadium_seats)",
-        )
-        for bar, val, n_co, n_tong in zip(
-            bars2, gia_tri_ld, bang_gd["so_tran_co_khan_gia"], bang_gd["so_tran"]
-        ):
-            ax2.text(
-                bar.get_x() + bar.get_width() / 2,
-                bar.get_height() + 1.5,
-                f"{val:.1f}%\n(n={n_co}/{n_tong})",
-                ha="center",
-                fontsize=8,
-            )
-        ax2.set_title(
-            "Tỷ lệ lấp đầy khán đài (tách 2019 & 2020)",
-            fontsize=11,
-            fontweight="bold",
-        )
-        ax2.set_xlabel("Giai đoạn", fontsize=9.5)
-        ax2.set_ylabel("Tỷ lệ lấp đầy sân (% sức chứa)", fontsize=9.5)
-        ax2.set_ylim(0, max(float(gia_tri_ld.max()) * 1.24, 105.0))
-        ax2.legend(loc="upper right", fontsize=8)
-        ax2.grid(axis="y", linestyle=":", alpha=0.6)
-
+        chu_giai_gd = [
+            Patch(facecolor=_MAU_XANH, label="Trước COVID"),
+            Patch(facecolor=_MAU_CAM, label=f"Chuyển tiếp ({nam_ct})"),
+            Patch(facecolor=_MAU_DO, label=f"Đóng cửa ({nam_dc})"),
+            Patch(facecolor=_MAU_XANH_LA, label="Sau COVID"),
+        ]
         fig.suptitle(
             "Biến động Lợi thế Sân nhà & Lấp đầy Khán đài (Tách 2019 vs 2020)",
-            fontsize=12.5,
+            fontsize=13,
             fontweight="bold",
+            color=_MAU_NAVY,
+            y=0.97,
         )
-        fig.tight_layout()
+        fig.legend(
+            handles=chu_giai_gd,
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0.915),
+            ncol=4,
+            frameon=False,
+            fontsize=9.0,
+        )
+        fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.86])
 
         tep_ra = thu_muc / "h3_lap_day_khan_dai_covid.png"
-        fig.savefig(tep_ra, dpi=self.dpi)
+        fig.savefig(tep_ra, dpi=self.dpi, facecolor="white")
         plt.close(fig)
         return tep_ra
+
+    @staticmethod
+    def _ve_the_tom_tat_h4(
+        ax: Any,
+        bang_giai: pd.DataFrame,
+        patch_cls: Any,
+        top_moi_giai: int,
+    ) -> None:
+        """Ve o chu giai va bang tom tat CLB dan dau moi giai tai o thu 6 cua h4.
+
+        Tham so:
+            ax: Doi tuong Axes cho o cuoi cung (index 5) trong luoi 2x3.
+            bang_giai: Bang ket qua tu xep_hang_clb_theo_giai().
+            patch_cls: Lop matplotlib.patches.Patch de tao chu giai mau.
+            top_moi_giai: So luong CLB top moi giai dang hien thi.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
+        ax.axis("off")
+        chu_giai = [
+            patch_cls(facecolor=_MAU_DO, label="Dẫn đầu mỗi giải (#1)"),
+            patch_cls(
+                facecolor=_MAU_XANH,
+                label=f"Các CLB còn lại trong Top {top_moi_giai}",
+            ),
+        ]
+        ax.legend(
+            handles=chu_giai,
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0.96),
+            frameon=True,
+            facecolor=_MAU_XAM_NEN,
+            edgecolor=_MAU_LUOI,
+            fontsize=9.4,
+            title="Chú giải Top CLB từng giải",
+            title_fontsize=9.8,
+        )
+        top_1 = bang_giai[bang_giai["hang_trong_giai"] == 1]
+        dong_tom_tat = ["CLB phụ thuộc sân nhà nhất (#1):"]
+        for _, d in top_1.iterrows():
+            dong_tom_tat.append(
+                f"• {d['competition_id']}: {d['ten_clb']} ({d['home_advantage']:+.3f})"
+            )
+        ax.text(
+            0.5,
+            0.34,
+            "\n".join(dong_tom_tat),
+            transform=ax.transAxes,
+            ha="center",
+            va="center",
+            fontsize=8.8,
+            color=_MAU_CHU_TRUC,
+            linespacing=1.45,
+            bbox=dict(
+                boxstyle="round,pad=0.55",
+                facecolor=_MAU_XAM_NEN,
+                edgecolor=_MAU_LUOI,
+                linewidth=0.9,
+            ),
+        )
 
     def ve_top_clb_moi_giai(self, thu_muc_ra: str | Path) -> Path:
         """Ve Top CLB phu thuoc san nha nhat cho tung giai trong 5 giai dau (h4).
@@ -385,67 +672,75 @@ class TrinhVeBieuDoBongDa:
 
         ds_giai = sorted(bang_giai["competition_id"].unique().tolist())
         plt, Patch = _lay_pyplot()
-        fig, axes = plt.subplots(2, 3, figsize=(14.0, 8.2))
+        fig, axes = plt.subplots(2, 3, figsize=(14.4, 8.4))
+        fig.patch.set_facecolor("white")
         o_ve = axes.ravel()
         max_ha = (
             float(bang_giai["home_advantage"].max()) if not bang_giai.empty else 1.0
         )
-        gioi_han_x = max(max_ha * 1.58, 1.15)
+        gioi_han_x = max(max_ha * 1.62, 1.15)
 
         for idx, ax in enumerate(o_ve):
             if idx >= len(ds_giai):
-                ax.axis("off")
                 if idx == 5:
-                    chu_giai = [
-                        Patch(facecolor="#C0392B", label="Dẫn đầu mỗi giải (#1)"),
-                        Patch(
-                            facecolor="#2874A6",
-                            label=f"Các CLB còn lại trong Top {self.top_moi_giai}",
-                        ),
-                    ]
-                    ax.legend(
-                        handles=chu_giai,
-                        loc="center",
-                        frameon=True,
-                        fontsize=9.5,
-                        title="Chú giải Top CLB từng giải",
-                    )
+                    self._ve_the_tom_tat_h4(ax, bang_giai, Patch, self.top_moi_giai)
+                else:
+                    ax.axis("off")
                 continue
 
+            self._dinh_dang_khung_truc(ax, "x")
             ma_giai = ds_giai[idx]
             sub = bang_giai[bang_giai["competition_id"] == ma_giai].iloc[::-1]
             mau = [
-                "#C0392B" if i == len(sub) - 1 else "#2874A6"
+                _MAU_DO if i == len(sub) - 1 else _MAU_XANH
                 for i in range(len(sub))
             ]
-            bars = ax.barh(sub["ten_clb"], sub["home_advantage"], color=mau)
-            for bar, val, n_tr in zip(bars, sub["home_advantage"], sub["so_tran"]):
+            nhan_clb = [
+                f"#{int(h)} {ten}"
+                for h, ten in zip(sub["hang_trong_giai"], sub["ten_clb"])
+            ]
+            bars = ax.barh(
+                nhan_clb,
+                sub["home_advantage"],
+                color=mau,
+                height=0.64,
+                edgecolor="white",
+                linewidth=0.8,
+            )
+            for i, (bar, val, n_tr) in enumerate(
+                zip(bars, sub["home_advantage"], sub["so_tran"])
+            ):
                 x_txt = max(bar.get_width(), 0.0) + 0.02
+                la_top1 = i == len(sub) - 1
                 ax.text(
                     x_txt,
                     bar.get_y() + bar.get_height() / 2,
                     f"{val:+.3f} ({n_tr})",
                     va="center",
-                    fontsize=8,
+                    fontsize=8.2,
+                    fontweight="bold" if la_top1 else "normal",
+                    color=_MAU_DO if la_top1 else _MAU_CHU_TRUC,
                 )
-            ax.set_title(f"Giải {ma_giai}", fontsize=11, fontweight="bold")
+            tieu_de = _TEN_GIAI_DAY_DU.get(str(ma_giai), f"Giải {ma_giai}")
+            ax.set_title(tieu_de, fontsize=11, fontweight="bold", color=_MAU_NAVY)
             x_trai = min(float(sub["home_advantage"].min()) * 1.2, 0.0)
             ax.set_xlim(x_trai, gioi_han_x)
-            ax.axvline(0.0, color="#7F8C8D", linewidth=0.9, linestyle="--")
-            ax.set_xlabel("Home Advantage (điểm/trận)", fontsize=8.5)
-            ax.set_ylabel("Câu lạc bộ", fontsize=8.5)
-            ax.grid(axis="x", linestyle=":", alpha=0.55)
+            ax.axvline(0.0, color=_MAU_VIEN_TRUC, linewidth=0.9, linestyle="--")
+            ax.set_xlabel("Home Advantage (điểm/trận)", fontsize=8.5, color=_MAU_CHU_TRUC)
+            ax.set_ylabel("Câu lạc bộ", fontsize=8.5, color=_MAU_CHU_TRUC)
 
         fig.suptitle(
             f"Top {self.top_moi_giai} CLB phụ thuộc Sân nhà nhất theo từng Giải "
             f"(>= {nguong_hien} trận)",
-            fontsize=13,
+            fontsize=13.5,
             fontweight="bold",
+            color=_MAU_NAVY,
+            y=0.97,
         )
-        fig.tight_layout()
+        fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
 
         tep_ra = thu_muc / "h4_top5_clb_moi_giai.png"
-        fig.savefig(tep_ra, dpi=self.dpi)
+        fig.savefig(tep_ra, dpi=self.dpi, facecolor="white")
         plt.close(fig)
         return tep_ra
 
@@ -463,11 +758,7 @@ class TrinhVeBieuDoBongDa:
         Ngoai le:
             Khong phat ra ngoai le.
         """
-        nhom_x = [
-            "Điểm TB\nĐội nhà",
-            "Điểm TB\nĐội khách",
-            "Home Advantage\n(Nhà - Khách)",
-        ]
+        nhom_x = ["Điểm TB\nĐội nhà", "Điểm TB\nĐội khách", "Home Advantage\n(Nhà - Khách)"]
         truoc_vals = [
             cap["truoc_covid"]["diem_nha"],
             cap["truoc_covid"]["diem_khach"],
@@ -478,59 +769,88 @@ class TrinhVeBieuDoBongDa:
             cap["san_trong"]["diem_khach"],
             cap["san_trong"]["home_advantage"],
         ]
-        x1 = [0.0, 1.0, 2.0]
-        rong = 0.34
+        x1, rong = [0.0, 1.0, 2.0], 0.33
         b1 = ax.bar(
             [v - rong / 2 for v in x1],
             truoc_vals,
             width=rong,
-            color="#1B4F72",
+            color=_MAU_NAVY,
+            edgecolor="white",
+            linewidth=1.0,
             label="Có khán giả (Trước COVID)",
         )
         b2 = ax.bar(
             [v + rong / 2 for v in x1],
             trong_vals,
             width=rong,
-            color="#C0392B",
+            color=_MAU_DO,
+            edgecolor="white",
+            linewidth=1.0,
             label="Sân trống (Đóng cửa COVID)",
         )
         for bar in list(b1) + list(b2):
             cao = bar.get_height()
-            y_txt = cao + 0.03 if cao >= 0 else cao - 0.12
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                y_txt,
+                cao + 0.035 if cao >= 0 else cao - 0.14,
                 f"{cao:.3f}",
                 ha="center",
                 va="bottom",
-                fontsize=8.5,
+                fontsize=8.4,
+                color=_MAU_CHU_TRUC,
             )
 
         max_y1 = max([abs(v) for v in truoc_vals + trong_vals] + [1.2])
         min_y1 = min(truoc_vals + trong_vals + [0.0])
-        ax.set_ylim(min(0.0, min_y1 * 1.25), max_y1 * 1.32)
+        for xi, v_tr, v_trong in zip(x1, truoc_vals, trong_vals):
+            delta = float(v_trong) - float(v_tr)
+            dinh = max(float(v_tr), float(v_trong), 0.0)
+            mau_d = _MAU_XANH_LA if delta > 0 and xi == 1.0 else _MAU_DO
+            ax.text(
+                xi,
+                dinh + max_y1 * 0.11,
+                f"Δ {delta:+.3f}",
+                ha="center",
+                va="bottom",
+                fontsize=8.2,
+                fontweight="bold",
+                color=mau_d,
+                bbox=dict(
+                    boxstyle="round,pad=0.22", facecolor="white", edgecolor=mau_d, linewidth=0.8
+                ),
+            )
+
+        ax.set_ylim(min(0.0, min_y1 * 1.28), max_y1 * 1.42)
         ax.set_xticks(x1)
         ax.set_xticklabels(nhom_x, fontsize=9)
-        ax.set_xlabel("Chỉ số so sánh cùng cặp đấu", fontsize=9.5)
-        ax.set_ylabel("Điểm trung bình mỗi trận (điểm/trận)", fontsize=9.5)
+        ax.set_xlabel("Chỉ số so sánh cùng cặp đấu", fontsize=9.5, color=_MAU_CHU_TRUC)
+        ax.set_ylabel("Điểm trung bình mỗi trận (điểm/trận)", fontsize=9.5, color=_MAU_CHU_TRUC)
+        so_cap_fmt = f"{int(cap['so_cap_dau']):,}".replace(",", ".")
         ax.set_title(
-            f"Cùng {cap['so_cap_dau']} cặp đấu (A tiếp B tại sân A)\n"
+            f"Cùng {so_cap_fmt} cặp đấu (A tiếp B tại sân A)\n"
             f"Bàn thắng: Nhà {cap['truoc_covid']['ban_nha']:.3f} -> "
             f"{cap['san_trong']['ban_nha']:.3f} | "
             f"Khách {cap['truoc_covid']['ban_khach']:.3f} -> "
             f"{cap['san_trong']['ban_khach']:.3f}",
-            fontsize=10,
+            fontsize=10.2,
             fontweight="bold",
+            color=_MAU_NAVY,
         )
-        ax.axhline(0.0, color="#7F8C8D", linewidth=0.8)
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
-        ax.legend(loc="upper right", fontsize=8.5, frameon=True)
+        ax.axhline(0.0, color=_MAU_VIEN_TRUC, linewidth=0.9)
+        ax.legend(
+            loc="upper right",
+            fontsize=8.3,
+            facecolor="white",
+            edgecolor=_MAU_LUOI,
+            framealpha=0.95,
+        )
 
     @staticmethod
     def _ve_khung_nguong_khan_gia(
         ax: Any,
         nguong: pd.DataFrame,
         patch_cls: Any,
+        cau_hinh: dict[str, Any],
     ) -> None:
         """Ve khung phai cua bieu do h5 theo 5 che do mat do khan gia.
 
@@ -538,6 +858,7 @@ class TrinhVeBieuDoBongDa:
             ax: Doi tuong Axes cua matplotlib cho khung con ben phai.
             nguong: Bang ket qua tu tong_hop_nguong_khan_gia().
             patch_cls: Lop matplotlib.patches.Patch de tao chu giai mau.
+            cau_hinh: Tu dien cau hinh chua nguong_lap_day_vang va dong.
 
         Tra ve:
             None.
@@ -545,67 +866,84 @@ class TrinhVeBieuDoBongDa:
         Ngoai le:
             Khong phat ra ngoai le.
         """
+        nang_cao = cau_hinh.get("phan_tich_nang_cao", {})
+        nam_dc = int(cau_hinh.get("moc_thoi_gian", {}).get("nam_dong_cua", 2020))
+        nguong_vang = float(nang_cao.get("nguong_lap_day_vang", 50.0))
+        nguong_dong = float(nang_cao.get("nguong_lap_day_dong", 80.0))
+        moc_vang = str(int(nguong_vang)) if nguong_vang.is_integer() else f"{nguong_vang:g}"
+        moc_dong = str(int(nguong_dong)) if nguong_dong.is_integer() else f"{nguong_dong:g}"
+        khoa_v = f"3_Vang_<{moc_vang}%"
+        khoa_tb = f"4_Trung_binh_{moc_vang}_{moc_dong}%"
+        khoa_d = f"5_Dong_>={moc_dong}%"
+
         nhan_dep = {
             "1_San_trong_COVID": "Sân trống\n(COVID)",
-            "2_Han_che_2020": "Hạn chế\n(2020)",
-            "3_Vang_<50%": "Vắng\n(<50%)",
-            "4_Trung_binh_50_80%": "Trung bình\n(50-80%)",
-            "5_Dong_>=80%": "Đông\n(>=80%)",
+            "2_Han_che_2020": f"Hạn chế\n({nam_dc})",
+            khoa_v: f"Vắng\n(<{moc_vang}%)",
+            khoa_tb: f"Trung bình\n({moc_vang}-{moc_dong}%)",
+            khoa_d: f"Đông\n(>={moc_dong}%)",
         }
         mau_nguong = {
-            "1_San_trong_COVID": "#C0392B",
-            "2_Han_che_2020": "#E67E22",
-            "3_Vang_<50%": "#2E86C1",
-            "4_Trung_binh_50_80%": "#2874A6",
-            "5_Dong_>=80%": "#1B4F72",
+            "1_San_trong_COVID": _MAU_DO,
+            "2_Han_che_2020": _MAU_CAM,
+            khoa_v: _MAU_XANH_NHAT,
+            khoa_tb: _MAU_XANH,
+            khoa_d: _MAU_NAVY,
         }
         if not nguong.empty:
             nhan_x2 = [nhan_dep.get(str(c), str(c)) for c in nguong["che_do"]]
-            mau_cot2 = [
-                mau_nguong.get(str(c), "#5D6D7E") for c in nguong["che_do"]
-            ]
+            mau_cot2 = [mau_nguong.get(str(c), "#64748B") for c in nguong["che_do"]]
             ha_vals2 = nguong["home_advantage"].tolist()
-            bars2 = ax.bar(nhan_x2, ha_vals2, color=mau_cot2)
-            for bar, ha_v, n_tr, bk_v in zip(
-                bars2,
-                ha_vals2,
-                nguong["so_tran"],
-                nguong["ban_khach_tb"],
+            bars2 = ax.bar(
+                nhan_x2, ha_vals2, color=mau_cot2, width=0.56, edgecolor="white", linewidth=1.0
+            )
+            for cd, bar, ha_v, n_tr, bk_v in zip(
+                nguong["che_do"], bars2, ha_vals2, nguong["so_tran"], nguong["ban_khach_tb"]
             ):
                 cao = float(bar.get_height())
-                y_pos = max(cao, 0.0) + 0.015
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
-                    y_pos,
+                    max(cao, 0.0) + 0.018,
                     f"{ha_v:.3f}\n(n={n_tr})\nKhách {bk_v:.2f}b",
                     ha="center",
                     va="bottom",
-                    fontsize=7.8,
+                    fontsize=7.9,
+                    fontweight="bold" if str(cd) == "1_San_trong_COVID" else "normal",
+                    color=_MAU_DO if str(cd) == "1_San_trong_COVID" else _MAU_CHU_TRUC,
                 )
+            san_trong_rows = nguong[nguong["che_do"] == "1_San_trong_COVID"]
+            if not san_trong_rows.empty:
+                moc_st = float(san_trong_rows["home_advantage"].iloc[0])
+                ax.axhline(moc_st, color=_MAU_DO, linestyle="--", linewidth=1.0, alpha=0.75)
             max_y2 = max([abs(float(v)) for v in ha_vals2] + [0.6])
             min_y2 = min([float(v) for v in ha_vals2] + [0.0])
-            ax.set_ylim(min(0.0, min_y2 * 1.25), max_y2 * 1.38)
+            ax.set_ylim(min(0.0, min_y2 * 1.25), max_y2 * 1.46)
         else:
             ax.set_ylim(0.0, 1.0)
 
-        ax.set_xlabel("Chế độ khán giả theo mật độ sân", fontsize=9.5)
-        ax.set_ylabel("Home Advantage (điểm/trận)", fontsize=9.5)
+        ax.set_xlabel("Chế độ khán giả theo mật độ sân", fontsize=9.5, color=_MAU_CHU_TRUC)
+        ax.set_ylabel("Home Advantage (điểm/trận)", fontsize=9.5, color=_MAU_CHU_TRUC)
         ax.set_title(
             "Hiệu ứng công tắc ngưỡng theo mật độ khán giả\n"
             "(Vắng hẳn khán giả là sụt sâu; có khán giả là áp lực bật lại)",
-            fontsize=10,
+            fontsize=10.2,
             fontweight="bold",
+            color=_MAU_NAVY,
         )
         chu_giai_2 = [
-            patch_cls(facecolor="#C0392B", label="Sân trống hoàn toàn"),
-            patch_cls(facecolor="#E67E22", label="Mở cửa hạn chế 2020"),
-            patch_cls(facecolor="#2874A6", label="Có khán giả bình thường"),
+            patch_cls(facecolor=_MAU_DO, label="Sân trống hoàn toàn"),
+            patch_cls(facecolor=_MAU_CAM, label=f"Mở cửa hạn chế {nam_dc}"),
+            patch_cls(facecolor=_MAU_XANH, label="Có khán giả bình thường"),
         ]
         ax.legend(
-            handles=chu_giai_2, loc="upper right", fontsize=8.0, frameon=True
+            handles=chu_giai_2,
+            loc="upper right",
+            fontsize=8.2,
+            facecolor="white",
+            edgecolor=_MAU_LUOI,
+            framealpha=0.95,
         )
-        ax.axhline(0.0, color="#7F8C8D", linewidth=0.8)
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
+        ax.axhline(0.0, color=_MAU_VIEN_TRUC, linewidth=0.9)
 
     def ve_ap_luc_khan_dai_len_cau_thu(self, thu_muc_ra: str | Path) -> Path:
         """Ve bieu do ap luc khan dai len cau thu (cap dau co dinh & nguong) (h5).
@@ -624,21 +962,28 @@ class TrinhVeBieuDoBongDa:
         nguong = self.bo_phan_tich.tong_hop_nguong_khan_gia()
 
         plt, Patch = _lay_pyplot()
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.6))
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.8))
+        fig.patch.set_facecolor("white")
+        self._dinh_dang_khung_truc(ax1, "y")
+        self._dinh_dang_khung_truc(ax2, "y")
 
         self._ve_khung_cap_dau_co_dinh(ax1, cap)
-        self._ve_khung_nguong_khan_gia(ax2, nguong, Patch)
+        self._ve_khung_nguong_khan_gia(
+            ax2, nguong, Patch, self.bo_phan_tich.cau_hinh
+        )
 
         fig.suptitle(
             "Bằng chứng sức ép khán đài lên cầu thủ "
             "(Khóa cặp đấu & Công tắc ngưỡng)",
-            fontsize=12.5,
+            fontsize=13,
             fontweight="bold",
+            color=_MAU_NAVY,
+            y=0.97,
         )
-        fig.tight_layout()
+        fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.93])
 
         tep_ra = thu_muc / "h5_ap_luc_khan_dai_len_cau_thu.png"
-        fig.savefig(tep_ra, dpi=self.dpi)
+        fig.savefig(tep_ra, dpi=self.dpi, facecolor="white")
         plt.close(fig)
         return tep_ra
 
