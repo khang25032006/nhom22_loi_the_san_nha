@@ -140,9 +140,11 @@ def test_quan_he_chua_3_tang_va_import_sach() -> None:
     import sys
 
     from src.nhom22_loi_the_san_nha.bieu_do import TrinhVeBieuDoBongDa
+    from src.nhom22_loi_the_san_nha.khan_gia import BoPhanTichKhanGia
     from src.nhom22_loi_the_san_nha.lam_sach import BoLamSachBongDa
     from src.nhom22_loi_the_san_nha.nap import nap_du_lieu
     from src.nhom22_loi_the_san_nha.phan_tich import BoPhanTichLoiTheSanNha
+    from src.nhom22_loi_the_san_nha.xep_hang import BoXepHangCauLacBo
 
     df_mau = nap_du_lieu("tests/du_lieu_mau/games_mau.csv")
     bo_ls = BoLamSachBongDa(df_mau)
@@ -150,6 +152,8 @@ def test_quan_he_chua_3_tang_va_import_sach() -> None:
     bo_pt = BoPhanTichLoiTheSanNha(bo_ls)
     trinh_ve = TrinhVeBieuDoBongDa(bo_pt)
     assert bo_pt.bo_lam_sach is bo_ls
+    assert isinstance(bo_pt.bo_xep_hang, BoXepHangCauLacBo)
+    assert isinstance(bo_pt.bo_khan_gia, BoPhanTichKhanGia)
     assert trinh_ve.bo_phan_tich is bo_pt
     assert trinh_ve.bo_phan_tich.bo_lam_sach is bo_ls
 
