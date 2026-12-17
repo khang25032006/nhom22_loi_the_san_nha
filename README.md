@@ -94,7 +94,7 @@ nhom22_loi_the_san_nha/
 | `BoLamSachBongDa` | `src/nhom22_loi_the_san_nha/lam_sach.py` | Làm sạch bất biến dữ liệu trận đấu, tách `so_vong`, chuẩn hóa ngày/tiền tệ và tính điểm bằng `np.select`. |
 | `HoSoCauLacBo` | `src/nhom22_loi_the_san_nha/xep_hang.py` | Đóng gói chỉ số sân nhà/khách của từng CLB kèm `__lt__` để xếp hạng bằng `sorted()`. |
 | `BoXepHangCauLacBo` | `src/nhom22_loi_the_san_nha/xep_hang.py` | Xếp hạng Top CLB phụ thuộc sân nhà nhất chung cả 5 giải và Top 5 riêng cho từng giải. |
-| `BoPhanTichKhanGia` | `src/nhom22_loi_the_san_nha/khan_gia.py` | Phân tích tác động khán giả trên cặp đấu cố định, ngưỡng lấp đầy, tương quan `r` và bất thường `>100%`. |
+| `BoPhanTichKhanGia` | `src/nhom22_loi_the_san_nha/khan_gia.py` | Phân tích tác động khán giả trên cặp đấu cố định, ngưỡng lấp đầy và phát hiện bất thường `>100%`. |
 | `BoPhanTichLoiTheSanNha` | `src/nhom22_loi_the_san_nha/phan_tich.py` | Chứa `BoLamSachBongDa`, `BoXepHangCauLacBo`, `BoPhanTichKhanGia` để tổng hợp 4 giai đoạn COVID-19, vòng đấu và bảng chéo. |
 | `TrinhVeBieuDoBongDa` | `src/nhom22_loi_the_san_nha/bieu_do.py` | Chứa `BoPhanTichLoiTheSanNha` để vẽ và xuất 5 biểu đồ PNG (`h1`–`h5`) theo cấu hình `dpi` trong YAML. |
 
@@ -116,12 +116,12 @@ nhom22_loi_the_san_nha/
   ![h1_bien_dong_loi_the_san_nha](https://github.com/user-attachments/assets/92fa1a9a-e800-4563-a90e-959e2b0c1da2)
 - **Theo vòng đấu (`b5_theo_vong_dau.csv`):** Home Advantage tăng dần từ đầu mùa (`0.385`, vòng 1–10) → giữa mùa (`0.410`, vòng 11–28) → cuối mùa (`0.414`, vòng 29+).
 - **Theo từng giải (`b4_bang_cheo_5_giai_covid.csv`):** So sánh giữa Trước COVID và năm 2020, Premier League (`GB1`) giảm sâu nhất (`-0.535`).
-- **Tương quan & Anomalies:** `r = -0.0179` (`n=19.441`); phát hiện `633` trận tỷ lệ lấp đầy `> 100%` (tối đa `584.0%`).
+- **Phát hiện bất thường (Anomalies):** trên `19.441` trận có khán giả hợp lệ, phát hiện `633` trận tỷ lệ lấp đầy `> 100%` (tối đa `584.0%`).
 - **Top CLB chung cả 5 giải (`>= 100` trận, `b3_top_clb.csv`):** Top 3 nổi bật gồm `SC Bastia` (`FR1`, `+0.877`, 114 trận), `RCD Mallorca` (`ES1`, `+0.860`, 228 trận), `Dijon FCO` (`FR1`, `+0.733`, 180 trận).
 - **CLB dẫn đầu từng giải (`b6_top5_clb_moi_giai.csv` & `h4`):** `FR1` (`SC Bastia +0.877`), `ES1` (`RCD Mallorca +0.860`), `L1` (`Borussia Mönchengladbach +0.672`), `IT1` (`FC Crotone +0.596`), `GB1` (`Newcastle United +0.579`).
 - **Bằng chứng sức ép khán giả lên cầu thủ (`b7_nguong_khan_gia.csv`, `b8_cap_dau_co_dinh.csv` & `h5`):**
   - *Khóa `1.477` cặp đấu y hệt (A tiếp B tại sân A):* Sân trống COVID làm điểm đội nhà giảm (`1.626 → 1.425`), trong khi **đội khách tăng cả bàn thắng (`1.200 → 1.359`) lẫn điểm số (`1.128 → 1.321`)**, đẩy Home Advantage sụt **78.9%** (`0.498 → 0.105`).
-  - *Hiệu ứng có vs không khán giả:* Sân trống `2.081` trận (`HA = 0.134`, khách `1.335` bàn) vs `155` trận mở cửa hạn chế TB `3.856` người năm `2020` (`HA` bật lại **`0.561`**, khách `1.232` bàn). Ngoài COVID sân `>95%` hay đón đội khách mạnh (thứ hạng TB `9.46`), lý giải vì sao tương quan tuyến tính đơn biến bị kéo phẳng (`r = -0.0179`).
+  - *Hiệu ứng có vs không khán giả:* Sân trống `2.081` trận (`HA = 0.134`, khách `1.335` bàn) vs `155` trận mở cửa hạn chế TB `3.856` người năm `2020` (`HA` bật lại **`0.561`**, khách `1.232` bàn). Ngoài COVID sân kín `>95%` thường đón đội khách mạnh (thứ hạng TB `9.46`), lý giải vì sao ở mùa bình thường `HA` giảm nhẹ khi sân đông hơn (`0.521 → 0.433 → 0.418`).
 - **Kiểm chứng chuyên sâu (`notebooks/2.0-kiem-dinh.ipynb`):**
   - *Thí nghiệm trong cùng mùa `2019`:* Trước 10/03/2020 (`n=1.315`, `HA=0.436`) vs sau 10/03/2020 (`n=410`, `HA=0.190`, bàn khách `1.346`).
   - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà - hạng khách| <= 5`) sụt `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
