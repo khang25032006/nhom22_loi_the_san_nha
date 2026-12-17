@@ -79,34 +79,6 @@ class BoPhanTichKhanGia:
             "ty_le_lap_day_max": round(float(ty_le.max()), 2),
         }
 
-    def tinh_tuong_quan_lap_day_va_diem(self) -> dict[str, float | int]:
-        """Tinh he so tuong quan Pearson giua ty le lap day va hieu diem san nha.
-
-        Tham so:
-            Khong co tham so ngoai self.
-
-        Tra ve:
-            Tu dien gom he_so_tuong_quan_r va so_tran_hop_le.
-
-        Ngoai le:
-            Khong phat ra ngoai le.
-        """
-        hop_le = self.df.dropna(subset=["ty_le_lap_day", "hieu_diem_nha"])
-        so_hop_le = int(len(hop_le))
-        if so_hop_le < 2:
-            return {"he_so_tuong_quan_r": 0.0, "so_tran_hop_le": so_hop_le}
-
-        mang_x = hop_le["ty_le_lap_day"].to_numpy(dtype=float)
-        mang_y = hop_le["hieu_diem_nha"].to_numpy(dtype=float)
-        if np.std(mang_x) == 0 or np.std(mang_y) == 0:
-            return {"he_so_tuong_quan_r": 0.0, "so_tran_hop_le": so_hop_le}
-
-        r_val = float(np.corrcoef(mang_x, mang_y)[0, 1])
-        return {
-            "he_so_tuong_quan_r": round(r_val, 4),
-            "so_tran_hop_le": so_hop_le,
-        }
-
     def _xac_dinh_san_trong_covid(self, df_mr: pd.DataFrame) -> pd.Series:
         """Xac dinh cac tran da san trong trong dot dich COVID-19 (2019-2020).
 
