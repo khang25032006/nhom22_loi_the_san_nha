@@ -104,7 +104,7 @@ def test_tra_loi_cau_hoi_hop_le() -> None:
         "home_advantage_gian_cach_2020",
         "home_advantage_sau_covid",
         "ty_le_thang_nha_chung",
-        "tuong_quan_lap_day_r",
+        "so_tran_co_khan_gia_hop_le",
         "so_tran_lap_day_vuot_100",
         "ty_le_lap_day_max",
     ):
