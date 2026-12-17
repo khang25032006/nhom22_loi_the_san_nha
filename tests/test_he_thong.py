@@ -96,6 +96,7 @@ def _tao_cau_hinh_tam(tmp_path: Path, processed_override: str | None = None) -> 
             "vong_dau_het": 10,
             "vong_giua_het": 28,
             "gioi_han_lap_day_phan_tram": 100.0,
+            "ngay_bat_dau_dong_cua_2019": "2020-03-10",
         },
         "bieu_do": {"dpi": 150, "so_clb_hien_thi": 10, "top_noi_bat": 3, "top_moi_giai": 5},
         "ngau_nhien": {"seed": 2026},
