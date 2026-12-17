@@ -72,6 +72,21 @@ def thiet_lap_logging(duong_dan_log: Path) -> logging.Logger:
     logger.addHandler(handler)
     return logger
 
+def _doc_bang_sach_tu_dia(duong_dan: str | Path) -> pd.DataFrame:
+    """Doc tep du_lieu_sach.csv an toan, chuyen loi rong thanh DuLieuRongError."""
+    tep = Path(duong_dan)
+    if not tep.is_file():
+        raise DuLieuRongError(f"Khong tim thay tep du lieu sach: {tep}")
+    try:
+        df = pd.read_csv(tep, parse_dates=["date"], encoding="utf-8")
+    except pd.errors.EmptyDataError as loi:
+        raise DuLieuRongError(f"Tep du lieu sach bi rong: {tep}") from loi
+    except ValueError as loi:
+        raise DuLieuRongError(f"Tep du lieu sach thieu cot chuan ({loi}): {tep}") from loi
+    if df.empty:
+        raise DuLieuRongError(f"Bang du lieu sach khong co dong nao: {tep}")
+    return df
+
 
 def chay_giai_doan_nap(
     cau_hinh: dict[str, Any],
@@ -168,6 +183,7 @@ def chay_giai_doan_lam_sach(
         bo_lam_sach.so_dong_trung,
         thong_ke,
     )
+    logger.info("So o kieu sai da chuan hoa: %d", bo_lam_sach.so_o_kieu_sai)
 
     tep_sach = Path(cau_hinh["duong_dan"]["processed"])
     tep_sach.parent.mkdir(parents=True, exist_ok=True)
