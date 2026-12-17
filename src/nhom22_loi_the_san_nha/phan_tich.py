@@ -442,10 +442,6 @@ class BoPhanTichLoiTheSanNha:
         """Uy quyen kiem tra bat thuong lap day (>100%) sang BoPhanTichKhanGia."""
         return self._bo_khan_gia.kiem_tra_bat_thuong_lap_day()
 
-    def tinh_tuong_quan_lap_day_va_diem(self) -> dict[str, float | int]:
-        """Uy quyen tinh tuong quan Pearson sang BoPhanTichKhanGia."""
-        return self._bo_khan_gia.tinh_tuong_quan_lap_day_va_diem()
-
     def xep_hang_clb(self, toi_thieu_tran: int | None = None) -> pd.DataFrame:
         """Uy quyen xep hang Top CLB chung sang BoXepHangCauLacBo."""
         return self._bo_xep_hang.xep_hang_clb(toi_thieu_tran=toi_thieu_tran)
@@ -513,7 +509,6 @@ class BoPhanTichLoiTheSanNha:
             float(bang_clb.iloc[0]["home_advantage"]) if not bang_clb.empty else 0.0
         )
 
-        tuong_quan = self._bo_khan_gia.tinh_tuong_quan_lap_day_va_diem()
         bat_thuong = self._bo_khan_gia.kiem_tra_bat_thuong_lap_day()
 
         giai_giam_manh = ""
@@ -564,8 +559,7 @@ class BoPhanTichLoiTheSanNha:
             "ty_le_thang_nha_mua_thap_nhat": float(dong_thap["ty_le_thang_nha"]),
             "clb_chenh_lech_cao_nhat": clb_top,
             "muc_chenh_lech_cao_nhat": ha_top,
-            "tuong_quan_lap_day_r": float(tuong_quan["he_so_tuong_quan_r"]),
-            "so_tran_co_khan_gia_hop_le": int(tuong_quan["so_tran_hop_le"]),
+            "so_tran_co_khan_gia_hop_le": int(bat_thuong["so_tran_hop_le"]),
             "so_tran_lap_day_vuot_100": int(bat_thuong["so_tran_vuot_100"]),
             "ty_le_lap_day_max": float(bat_thuong["ty_le_lap_day_max"]),
         }
