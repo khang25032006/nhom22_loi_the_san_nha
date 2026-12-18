@@ -1,21 +1,27 @@
 # Phân tích biến động lợi thế sân nhà tại 5 giải bóng đá hàng đầu châu Âu (2014/15–2025/26)
 
-## CÂU HỎI PHÂN TÍCH 
-Trong giai đoạn 2014/15-2025/26 tại 5 giải bóng đá hàng đầu Châu Âu: 
-GB1: Premier League (Anh)
-ES1: La Liga (Tây Ban Nha)
-IT1: Serie A (Ý)
-L1: Bundesliga (Đức)
-FR1: Ligue 1 (Pháp)
-Lợi thế sân nhà - Home Advantage(HA) (Điểm trung bình sân nhà - Điểm trung bình sân khách), kèm theo hiệu số bàn thắng biến động như thế nào trong các giai đoạn: 
-Trước COVID
-Trong COVID - Các sân vận động hạn chế (đóng cửa) đón khán giả
-Sau COVID - Giai đoạn hồi phục
+## CÂU HỎI PHÂN TÍCH
+Trong giai đoạn 2014/15–2025/26 tại **Top 5 giải bóng đá hàng đầu châu Âu**:
+- `GB1`: Premier League (Anh)
+- `ES1`: La Liga (Tây Ban Nha)
+- `IT1`: Serie A (Ý)
+- `L1`: Bundesliga (Đức)
+- `FR1`: Ligue 1 (Pháp)
 
-*Câu hỏi phụ:* 
-Mức độ biến động của các giải đấu ?
-Khán giả có thật sự ảnh hưởng đến kết quả trận đấu không ?
-Những CLB nào phụ thuộc vào sân nhà nhất (Thắng ở Sân nhà nhiều hơn Thắng ở Sân khách) ? 
+Lợi thế sân nhà (**Home Advantage — `HA`**) kèm theo hiệu số bàn thắng biến động như thế nào qua các giai đoạn:
+- **Trước COVID (`2014–2018`)**
+- **Trong COVID (`2019` chuyển tiếp & `2020` đóng cửa / hạn chế khán giả)**
+- **Sau COVID (`2021–2025`) — giai đoạn hồi phục**
+
+*Giải thích chỉ số `HA`:*
+- **Công thức:** `HA = Điểm trung bình đội chủ nhà mỗi trận − Điểm trung bình đội khách mỗi trận` (áp dụng luật 3 điểm thắng, 1 điểm hòa, 0 điểm thua; với từng CLB riêng lẻ là `Điểm TB khi làm chủ nhà − Điểm TB khi làm khách`).
+- **Thang giá trị (scale):** từ **`-3` đến `+3`** (`HA > 0`: có lợi thế sân nhà; `HA = 0`: làm chủ nhà hay làm khách ngang nhau; `HA < 0`: đội chủ nhà kiếm điểm ít hơn đội khách).
+- **Ví dụ:** `HA = +0.488` nghĩa là trung bình mỗi trận đấu, đội làm chủ nhà kiếm nhiều hơn đội làm khách `0.488` điểm.
+
+*Câu hỏi phụ:*
+- Mức độ biến động giữa 5 giải đấu khác nhau ra sao?
+- Khán giả có thật sự ảnh hưởng đến kết quả trận đấu không?
+- Những CLB nào phụ thuộc vào sân nhà nhất (kiếm điểm khi làm chủ nhà cao hơn nhiều so với khi làm khách)?
 
 ## NGUỒN DỮ LIỆU 
 - **Nguồn 1 (`data/raw/games.csv`):** 88.958 trận đấu (23 cột), lọc 5 giải và 12 mùa `2014–2025` được **21.589 trận**.
@@ -28,31 +34,21 @@ Những CLB nào phụ thuộc vào sân nhà nhất (Thắng ở Sân nhà nhi�
 git clone https://github.com/khang25032006/nhom22_loi_the_san_nha.git
 cd nhom22_loi_the_san_nha
 ```
-### 2. Tải dữ liệu gốc
-Tải hai tệp `games.csv` và `clubs.csv` từ Google Drive:
-🔗 https://drive.google.com/drive/folders/1Msd0XeDc7ZkqqNhgYvlId7qMn8H1q1DG
-
-Đặt hai tệp vào thư mục:
-```text
-data/raw/
-├── clubs.csv
-└── games.csv
-```
-### 3. Tạo môi trường ảo và cài đặt thư viện
+### 2. Tạo môi trường ảo và cài đặt thư viện
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-### 4. Chạy kiểm thử
+### 3. Chạy kiểm thử
 ```powershell
 pytest -q
 ```
-### 5. Chạy toàn bộ pipeline
+### 4. Chạy toàn bộ pipeline
 ```powershell
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
-### 6. Chạy từng giai đoạn riêng lẻ (tùy chọn)
+### 5. Chạy từng giai đoạn riêng lẻ (tùy chọn)
 ```powershell
 python chay.py --giai-doan nap
 python chay.py --giai-doan lam-sach
@@ -101,30 +97,30 @@ nhom22_loi_the_san_nha/
 ## QUYẾT ĐỊNH LÀM SẠCH DỮ LIỆU
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 | :--- | :--- | :--- |
-| Thiếu giá trị `attendance` (`2.148/21.589` trận Top 5; riêng 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ `NaN` cho `attendance` + thêm cột cờ; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy sân hay biến trận thiếu tỷ số thành hòa `0-0`. |
+| Thiếu giá trị `attendance` (`2.148/21.589` trận thuộc Top 5 giải châu Âu; riêng năm 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ nguyên `NaN` cho `attendance` + thêm cột cờ đánh dấu `True/False` ghi nhận trận bị thiếu số liệu khán giả; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy khán đài hay biến trận thiếu tỷ số thành hòa `0-0`. |
 | Sai kiểu dữ liệu ở `date` (chuỗi `str`) và `home_net_transfer_record` (chuỗi tiền tệ `+€5.90m`, `€-25.00m`, `+€900k`) | Ép `date` sang `datetime64[ns]`, tách chuỗi tiền tệ sang số thực triệu EUR (`kieu_sai = 43.178`) | Chuẩn hóa kiểu thời gian và kiểu số thực thống nhất để tính toán và đối chiếu bất biến. |
-| Chuỗi danh mục `round` (`"1. Matchday"`, 128 giá trị ngoài Top 5) & bất thường lấp đầy `> 100%` (`633` trận, tối đa `584%`) | Regex `re.compile` tách `so_vong` (dùng phân tích vòng đầu/giữa/cuối); giữ giá trị gốc và thêm cột cắt ngưỡng trần `100%` + ghi log | Dùng trực tiếp `so_vong` trong phân tích giai đoạn mùa và minh bạch sai lệch do sức chứa hiện tại / sân trung lập. |
-| Lệch khóa giữa `88.958` trận và `796` CLB (`15.610` trận ngoài Top 5 lệch ít nhất 1 khóa) | Kiểm tra trước bằng `set`, Double Merge (`validate="many_to_one"`, `indicator=True`), ghi nhật ký chi tiết | Tránh mất/nhân đôi dòng âm thầm; sau khi lọc Top 5 tỷ lệ khớp đạt `100%`. |
+| Chuỗi danh mục `round` (`"1. Matchday"`, 128 giá trị ngoài Top 5 giải châu Âu) & bất thường tỷ lệ lấp đầy khán đài (`lượng khán giả / sức chứa sân`) vượt `100%` (`633` trận, giá trị vượt cao nhất là `584.0%` sức chứa sân) | Regex `re.compile` tách `so_vong` (dùng phân tích vòng đầu/giữa/cuối); giữ giá trị gốc và thêm cột giới hạn mức tối đa (ngưỡng trần) ở `100%` (các trận vượt `100%` được đưa về `100%` khi tính trung bình) + ghi log | Dùng trực tiếp `so_vong` trong phân tích giai đoạn mùa và minh bạch sai lệch do sức chứa hiện tại / sân trung lập mà không làm méo giá trị trung bình. |
+| Lệch khóa giữa `88.958` trận và `796` CLB (`15.610` trận ngoài Top 5 giải châu Âu lệch ít nhất 1 khóa) | Kiểm tra trước bằng `set`, ghép hai lần (**Double Merge**, `validate="many_to_one"`, `indicator=True`), ghi nhật ký chi tiết | Tránh mất/nhân đôi dòng âm thầm; sau khi lọc Top 5 giải châu Âu tỷ lệ khớp đạt `100%`. |
 
 ## KẾT QUẢ CHÍNH
-- **Tổng số trận phân tích:** `21.589` trận (`2014/15–2025/26`), tỷ lệ thắng sân nhà chung **`44.15%`**.
-- **Biến động qua 4 mốc (tách rõ 2019 & 2020):**
-  - Trước COVID (`2014–2018`, `n=9.130`): Home Advantage **`0.488`** (hiệu số bàn `+0.367`: nhà `1.542` vs khách `1.175`), lấp đầy **`76.93%`**.
-  - Chuyển tiếp `2019` (`n=1.725`, có khán giả `1.309`): Home Advantage **`0.377`** (hiệu số bàn `+0.296`: nhà `1.544` vs khách `1.248`), lấp đầy **`80.72%`**.
-  - Đóng cửa `2020` (`n=1.826`, có khán giả chỉ **`155`** — thiếu `91.51%`): Home Advantage sụt xuống **`0.158`** (hiệu số bàn `+0.154`: nhà `1.478` vs khách `1.324`), lấp đầy **`12.67%`**.
-  - Sau COVID (`2021–2025`, `n=8.908`): Home Advantage phục hồi **`0.373`** (hiệu số bàn `+0.283`), lấp đầy **`81.07%`**.
+- **Tổng số trận phân tích:** `21.589` trận (`2014/15–2025/26`), trong đó **tỷ lệ đội chủ nhà thắng tại sân nhà là `44.15%`**.
+- **Biến động qua 4 mốc thời gian (tách rõ năm 2019 & năm 2020):**
+  - Trước COVID (`2014–2018`, số trận `n = 9.130`, có ghi nhận khán giả `9.119` trận): `HA` đạt **`0.488`**, hiệu số bàn thắng chênh lệch giữa đội nhà và đội khách là `+0.367` (đội nhà ghi `1.542` bàn/trận, đội khách ghi `1.175` bàn/trận), tỷ lệ lấp đầy khán đài trung bình **`76.93%`**.
+  - Chuyển tiếp `2019` (số trận `n = 1.725`, có ghi nhận khán giả `1.309` trận): `HA` giảm còn **`0.377`**, hiệu số bàn thắng chênh lệch `+0.296` (đội nhà `1.544` bàn/trận, đội khách `1.248` bàn/trận), tỷ lệ lấp đầy khán đài trung bình **`80.72%`**.
+  - Đóng cửa `2020` (số trận `n = 1.826`, chỉ có **`155`** trận có ghi nhận khán giả — thiếu `91.51%`): `HA` giảm mạnh xuống **`0.158`** (giảm ~68%), hiệu số bàn thắng chênh lệch thu hẹp còn `+0.154` (đội nhà `1.478` bàn/trận, đội khách tăng lên `1.324` bàn/trận), tỷ lệ lấp đầy khán đài trung bình chỉ còn **`12.67%`**.
+  - Sau COVID (`2021–2025`, số trận `n = 8.908`, có ghi nhận khán giả `8.858` trận): `HA` phục hồi lên **`0.373`**, hiệu số bàn thắng chênh lệch `+0.283` (đội nhà `1.547` bàn/trận, đội khách `1.264` bàn/trận), tỷ lệ lấp đầy khán đài trung bình **`81.07%`**.
   ![h1_bien_dong_loi_the_san_nha](https://github.com/user-attachments/assets/92fa1a9a-e800-4563-a90e-959e2b0c1da2)
-- **Theo vòng đấu (`b5_theo_vong_dau.csv`):** Home Advantage tăng dần từ đầu mùa (`0.385`, vòng 1–10) → giữa mùa (`0.410`, vòng 11–28) → cuối mùa (`0.414`, vòng 29+).
+- **Theo vòng đấu (`b5_theo_vong_dau.csv`):** `HA` tăng dần từ đầu mùa (`0.385`, vòng 1–10) → giữa mùa (`0.410`, vòng 11–28) → cuối mùa (`0.414`, vòng 29+), đi kèm tỷ lệ lấp đầy khán đài cũng tăng về cuối mùa (`77.46% → 78.06% → 81.00%`), cho thấy các trận giai đoạn nước rút thu hút cổ động viên mạnh hơn và lợi thế sân nhà rõ nét hơn.
 - **Theo từng giải (`b4_bang_cheo_5_giai_covid.csv`):** So sánh giữa Trước COVID và năm 2020, Premier League (`GB1`) giảm sâu nhất (`-0.535`).
-- **Phát hiện bất thường (Anomalies):** trên `19.441` trận có khán giả hợp lệ, phát hiện `633` trận tỷ lệ lấp đầy `> 100%` (tối đa `584.0%`).
-- **Top CLB chung cả 5 giải (`>= 100` trận, `b3_top_clb.csv`):** Top 3 nổi bật gồm `SC Bastia` (`FR1`, `+0.877`, 114 trận), `RCD Mallorca` (`ES1`, `+0.860`, 228 trận), `Dijon FCO` (`FR1`, `+0.733`, 180 trận).
-- **CLB dẫn đầu từng giải (`b6_top5_clb_moi_giai.csv` & `h4`):** `FR1` (`SC Bastia +0.877`), `ES1` (`RCD Mallorca +0.860`), `L1` (`Borussia Mönchengladbach +0.672`), `IT1` (`FC Crotone +0.596`), `GB1` (`Newcastle United +0.579`).
+- **Phát hiện bất thường dữ liệu:** trên `19.441` trận có số liệu khán giả hợp lệ, phát hiện `633` trận có tỷ lệ lấp đầy khán đài vượt `100%` (giá trị vượt cao nhất là `584.0%` sức chứa của sân).
+- **Top CLB có chỉ số `HA` cao nhất trong cả 5 giải châu Âu (`>= 100` trận, `b3_top_clb.csv`):** Top 3 nổi bật gồm `SC Bastia` (`FR1`, `+0.877`, 114 trận), `RCD Mallorca` (`ES1`, `+0.860`, 228 trận), `Dijon FCO` (`FR1`, `+0.733`, 180 trận).
+- **CLB dẫn đầu từng giải (`b6_top5_clb_moi_giai.csv` & `h4`):** Pháp `FR1` (`SC Bastia +0.877`), Tây Ban Nha `ES1` (`RCD Mallorca +0.860`), Đức `L1` (`Borussia Mönchengladbach +0.672`), Ý `IT1` (`FC Crotone +0.596`), Anh `GB1` (`Newcastle United +0.579`).
 - **Bằng chứng sức ép khán giả lên cầu thủ (`b7_nguong_khan_gia.csv`, `b8_cap_dau_co_dinh.csv` & `h5`):**
-  - *Khóa `1.477` cặp đấu y hệt (A tiếp B tại sân A):* Sân trống COVID làm điểm đội nhà giảm (`1.626 → 1.425`), trong khi **đội khách tăng cả bàn thắng (`1.200 → 1.359`) lẫn điểm số (`1.128 → 1.321`)**, đẩy Home Advantage sụt **78.9%** (`0.498 → 0.105`).
-  - *Hiệu ứng có vs không khán giả:* Sân trống `2.081` trận (`HA = 0.134`, khách `1.335` bàn) vs `155` trận mở cửa hạn chế TB `3.856` người năm `2020` (`HA` bật lại **`0.561`**, khách `1.232` bàn). Ngoài COVID sân kín `>95%` thường đón đội khách mạnh (thứ hạng TB `9.46`), lý giải vì sao ở mùa bình thường `HA` giảm nhẹ khi sân đông hơn (`0.521 → 0.433 → 0.418`).
+  - *Khóa `1.477` cặp đấu y hệt (đội A tiếp đội B tại sân A):* Sân trống COVID làm trung bình điểm đội nhà kiếm được mỗi trận giảm (`1.626 → 1.425` điểm/trận), trong khi **đội khách tăng cả trung bình bàn thắng mỗi trận (`1.200 → 1.359` bàn/trận) lẫn trung bình điểm số kiếm được mỗi trận (`1.128 → 1.321` điểm/trận)**, khiến chỉ số `HA` của đội nhà giảm **78.9%** so với giai đoạn trước COVID (`0.498 → 0.105`).
+  - *Hiệu ứng có vs không khán giả:* Với `2.081` trận sân trống (`HA = 0.134`, đội khách ghi trung bình `1.335` bàn/trận), so với `155` trận mở cửa hạn chế trung bình `3.856` cổ động viên mỗi trận năm `2020` (`HA` bật lại lên **`0.561`**, đội khách giảm xuống chỉ còn `1.232` bàn/trận). Ngoài giai đoạn COVID (cả trước và sau dịch), các trận sân kín `>95%` sức chứa thường đón đội khách mạnh (thứ hạng trung bình `9.46`), lý giải vì sao ở mùa bình thường `HA` giảm nhẹ khi sân đông hơn (`0.521 → 0.433 → 0.418`).
 - **Kiểm chứng chuyên sâu (`notebooks/2.0-kiem-dinh.ipynb`):**
-  - *Thí nghiệm trong cùng mùa `2019`:* Trước 10/03/2020 (`n=1.315`, `HA=0.436`) vs sau 10/03/2020 (`n=410`, `HA=0.190`, bàn khách `1.346`).
-  - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà - hạng khách| <= 5`) sụt `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
+  - *Thí nghiệm trong cùng mùa `2019`:* Trước `10/03/2020` (số trận `n = 1.315`, `HA = 0.436`) so với sau `10/03/2020` (số trận `n = 410`, `HA = 0.190`, đội khách ghi trung bình `1.346` bàn/trận).
+  - *Phân nhóm cân sức & tầng sân:* Nhóm trận cân sức (`|hạng nhà − hạng khách| <= 5` bậc) giảm `-0.413` (`0.575 → 0.161`); nhóm sân vừa (`+0.390 → -0.024`) và sân nhỏ (`-0.013 → -0.323`) mất sạch lợi thế sân nhà khi vắng khán giả.
 
 ## Môi trường
 - **Hệ điều hành:** Windows 11
