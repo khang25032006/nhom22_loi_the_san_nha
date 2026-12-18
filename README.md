@@ -13,15 +13,14 @@ Lợi thế sân nhà (**Home Advantage — `HA`**) kèm theo hiệu số bàn t
 - **Trong COVID (`2019` chuyển tiếp & `2020` đóng cửa / hạn chế khán giả)**
 - **Sau COVID (`2021–2025`) — giai đoạn hồi phục**
 
-*Giải thích chỉ số `HA`:*
-- **Công thức:** `HA = Điểm trung bình đội chủ nhà mỗi trận − Điểm trung bình đội khách mỗi trận` (áp dụng luật 3 điểm thắng, 1 điểm hòa, 0 điểm thua; đây là công thức để so sánh giữa các giai đoạn với các giai đoạn và các giải với các giải, với từng CLB riêng lẻ là `Điểm TB khi làm chủ nhà − Điểm TB khi làm khách`).
-- **Thang giá trị (scale):** từ **`-3` đến `+3`** (`HA > 0`: có lợi thế sân nhà; `HA = 0`: làm chủ nhà hay làm khách ngang nhau; `HA < 0`: đội chủ nhà kiếm điểm ít hơn đội khách).
-- **Ví dụ:** `HA = +0.488` nghĩa là trung bình mỗi trận đấu, đội làm chủ nhà kiếm nhiều hơn đội làm khách `0.488` điểm.
-
 *Câu hỏi phụ:*
 - Mức độ biến động giữa 5 giải đấu khác nhau ra sao?
 - Khán giả có thật sự ảnh hưởng đến kết quả trận đấu không?
 - Những CLB nào phụ thuộc vào sân nhà nhất (kiếm điểm khi làm chủ nhà cao hơn nhiều so với khi làm khách)?
+*Giải thích chỉ số `HA`:*
+- **Công thức:** `HA = Điểm trung bình đội chủ nhà mỗi trận − Điểm trung bình đội khách mỗi trận` (áp dụng luật 3 điểm thắng, 1 điểm hòa, 0 điểm thua; đây là công thức để so sánh giữa các giai đoạn với các giai đoạn và các giải với các giải, với từng CLB riêng lẻ là `Điểm TB khi làm chủ nhà − Điểm TB khi làm khách`).
+- **Thang giá trị (scale):** từ **`-3` đến `+3`** (`HA > 0`: có lợi thế sân nhà; `HA = 0`: làm chủ nhà hay làm khách ngang nhau; `HA < 0`: đội chủ nhà kiếm điểm ít hơn đội khách).
+- **Ví dụ:** `HA = +0.488` nghĩa là trung bình mỗi trận đấu, đội làm chủ nhà kiếm nhiều hơn đội làm khách `0.488` điểm.
 
 ## NGUỒN DỮ LIỆU 
 - **Nguồn 1 (`data/raw/games.csv`):** 88.958 trận đấu (23 cột), lọc 5 giải và 12 mùa `2014–2025` được **21.589 trận**.
