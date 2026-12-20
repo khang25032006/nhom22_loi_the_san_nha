@@ -14,7 +14,8 @@ Lợi thế sân nhà (**Home Advantage — `HA`**) kèm theo tỷ lệ đội c
 - **Trước COVID (`2014–2018`)**
 - **Trong COVID (`2019` chuyển tiếp & `2020` đóng cửa / hạn chế khán giả)**
 - **Sau COVID (`2021–2025`) — giai đoạn hồi phục**
-Từ đó ta có thể làm rõ sự đóng góp và ảnh hưởng của khán giả đến trận đấu ?
+
+Từ đó ta có thể làm rõ sự ảnh hưởng của khán giả đến trận đấu ?
 
 *Câu hỏi phụ:*
 - Mức độ biến động giữa 5 giải đấu và theo giai đoạn vòng đấu trong mùa khác nhau ra sao?
