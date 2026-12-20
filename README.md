@@ -1,5 +1,7 @@
 # Phân tích biến động lợi thế sân nhà tại 5 giải bóng đá hàng đầu châu Âu (2014/15–2025/26)
 
+> **Nhóm 22 (MTH10605 – Lớp 24TTH2):** Lý Gia Khang (`24110116`), Võ Minh Đạt (`24110142`), Bùi Mai Thủy Tiên (`24110105`).
+
 ## CÂU HỎI PHÂN TÍCH
 Trong giai đoạn 2014/15–2025/26 tại **Top 5 giải bóng đá hàng đầu châu Âu**:
 - `GB1`: Premier League (Anh)
@@ -29,6 +31,9 @@ Lợi thế sân nhà (**Home Advantage — `HA`**) kèm theo hiệu số bàn t
 - **Giấy phép:** Dataset `davidcariboo/player-scores` trên Kaggle được phát hành theo giấy phép **CC0 1.0 Public Domain**, cho phép sử dụng, chỉnh sửa và phân phối dữ liệu mà không yêu cầu ghi công tác giả. 
 
 ## CÁCH CHẠY
+
+> Dữ liệu gốc (`data/raw/games.csv` và `data/raw/clubs.csv`) đã có sẵn trong kho mã nguồn, có thể chạy trực tiếp sau khi `git clone`.
+
 ### 1. Tải mã nguồn
 ```bash
 git clone https://github.com/khang25032006/nhom22_loi_the_san_nha.git
@@ -40,22 +45,26 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-### 3. Chạy kiểm thử
+*(Nếu dùng macOS/Linux: thay dòng kích hoạt bằng `source .venv/bin/activate`. Nếu Windows PowerShell chặn `Activate.ps1`, chạy `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` trước, hoặc gọi thẳng `.\.venv\Scripts\python.exe` ở các bước bên dưới.)*
+
+### 3. Chạy kiểm thử tự động (31 tests)
 ```powershell
 pytest -q
 ```
+*(Hoặc không cần kích hoạt `.venv`: `.\.venv\Scripts\python.exe -m pytest -q`)*
+
 ### 4. Chạy toàn bộ pipeline
 ```powershell
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
-### 5. Chạy từng giai đoạn riêng lẻ (tùy chọn)
+### 5. Chạy từng giai đoạn riêng lẻ (tùy chọn, chạy theo đúng thứ tự)
 ```powershell
 python chay.py --giai-doan nap
 python chay.py --giai-doan lam-sach
 python chay.py --giai-doan phan-tich
 python chay.py --giai-doan bieu-do
 ```
-Kết quả được lưu trong thư mục `ket_qua/`.
+Kết quả đầu ra được lưu tại `ket_qua/` (8 bảng CSV trong `bang/`, 5 ảnh PNG trong `hinh/`, `tom_tat.json` và `nhat_ky.log`).
 
 ## CẤU TRÚC THƯ MỤC
 ```
@@ -63,7 +72,7 @@ nhom22_loi_the_san_nha/
 ├── cau_hinh.yaml
 ├── chay.py
 ├── requirements.txt
-├── data/               # raw/, external/, interim/, processed/
+├── data/               # raw/, interim/, processed/
 ├── src/nhom22_loi_the_san_nha/
 │   ├── __init__.py
 │   ├── cau_hinh.py
@@ -97,10 +106,10 @@ nhom22_loi_the_san_nha/
 ## QUYẾT ĐỊNH LÀM SẠCH DỮ LIỆU
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 | :--- | :--- | :--- |
-| Thiếu giá trị `attendance` (`2.148/21.589` trận thuộc Top 5 giải châu Âu; riêng năm 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ nguyên `NaN` cho `attendance` + thêm cột cờ đánh dấu `True/False` ghi nhận trận bị thiếu số liệu khán giả; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy khán đài hay biến trận thiếu tỷ số thành hòa `0-0`. |
+| Thiếu giá trị `attendance` (`2.148/21.589` trận thuộc Top 5 giải châu Âu; riêng năm 2020 thiếu `1.671/1.826 ≈ 91.51%`) & kiểm tra bàn thắng thiếu | Giữ nguyên `NaN` cho `attendance` + thêm cột cờ `trang_thai_khan_gia` (`Co_so_lieu` / `Thieu_so_lieu`) ghi nhận trận bị thiếu số liệu khán giả; loại bỏ dòng thiếu tỷ số nếu có (cấm `.fillna(0)`) | Không điền `0` làm tụt giả tạo tỷ lệ lấp đầy khán đài hay biến trận thiếu tỷ số thành hòa `0-0`. |
 | Sai kiểu dữ liệu ở `date` (chuỗi `str`) và `home_net_transfer_record` (chuỗi tiền tệ `+€5.90m`, `€-25.00m`, `+€900k`) | Ép `date` sang `datetime64[ns]`, tách chuỗi tiền tệ sang số thực triệu EUR (`kieu_sai = 43.178`) | Chuẩn hóa kiểu thời gian và kiểu số thực thống nhất để tính toán và đối chiếu bất biến. |
 | Chuỗi danh mục `round` (`"1. Matchday"`, 128 giá trị ngoài Top 5 giải châu Âu) & bất thường tỷ lệ lấp đầy khán đài (`lượng khán giả / sức chứa sân`) vượt `100%` (`633` trận, giá trị vượt cao nhất là `584.0%` sức chứa sân) | Regex `re.compile` tách `so_vong` (dùng phân tích vòng đầu/giữa/cuối); giữ giá trị gốc và thêm cột giới hạn mức tối đa (ngưỡng trần) ở `100%` (các trận vượt `100%` được đưa về `100%` khi tính trung bình) + ghi log | Dùng trực tiếp `so_vong` trong phân tích giai đoạn mùa và minh bạch sai lệch do sức chứa hiện tại / sân trung lập mà không làm méo giá trị trung bình. |
-| Lệch khóa giữa `88.958` trận và `796` CLB (`15.610` trận ngoài Top 5 giải châu Âu lệch ít nhất 1 khóa) | Kiểm tra trước bằng `set`, ghép hai lần (**Double Merge**, `validate="many_to_one"`, `indicator=True`), ghi nhật ký chi tiết | Tránh mất/nhân đôi dòng âm thầm; sau khi lọc Top 5 giải châu Âu tỷ lệ khớp đạt `100%`. |
+| Lệch khóa giữa `88.958` trận và `796` CLB (`15.610` trận ngoài Top 5 giải châu Âu lệch ít nhất 1 khóa) | Kiểm tra trước bằng `set`, ghép hai lần (**Double Merge**, `validate="many_to_one"`, `indicator="_khop_nha"` / `"_khop_khach"`), ghi nhật ký chi tiết | Tránh mất/nhân đôi dòng âm thầm; sau khi lọc Top 5 giải châu Âu tỷ lệ khớp đạt `100%`. |
 
 ## KẾT QUẢ CHÍNH
 - **Tổng số trận phân tích:** `21.589` trận (`2014/15–2025/26`), trong đó **tỷ lệ đội chủ nhà thắng tại sân nhà là `44.15%`**.
@@ -124,5 +133,5 @@ nhom22_loi_the_san_nha/
 
 ## Môi trường
 - **Hệ điều hành:** Windows 11
-- **Python:** `3.12.16`
+- **Python:** `3.12+` (đã kiểm thử trên `3.12.16` và `3.14.5`)
 - **Thư viện chính:** `pandas==3.1.1`, `numpy==2.5.5`, `matplotlib==3.11.2`, `PyYAML==6.0.4`, `pytest==9.2.0`
