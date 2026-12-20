@@ -1,6 +1,8 @@
 import re
-import pandas as pd
+from typing import Any
+
 import numpy as np
+import pandas as pd
 
 from .cau_hinh import lay_cau_hinh_he_thong
 from .lop_co_so import(
@@ -29,6 +31,9 @@ class BoLamSachBongDa:
             cau_hinh = lay_cau_hinh_he_thong()
 
         self.cau_hinh = cau_hinh
+        chuan_hoa = self.cau_hinh["chuan_hoa_danh_muc"]
+        self._regex_vong_dau = re.compile(chuan_hoa["mau_regex_vong_dau"])
+        self._regex_tien_te = re.compile(chuan_hoa["mau_regex_tien_te"])
         self.so_o_kieu_sai = 0
         self.so_dong_trung = 0
         self.so_dong_ngoai_pham_vi = 0
@@ -122,18 +127,16 @@ class BoLamSachBongDa:
         # 2. Dem so dong nam ngoai pham vi
         self.so_dong_ngoai_pham_vi = int((~dieu_kien).sum())
         df = df[dieu_kien].copy()
-        # 3. Lay regex tu cau hinh 
-        mau_regex = self.cau_hinh["chuan_hoa_danh_muc"]["mau_regex_vong_dau"]
-        # 4. Chuan hoa vong dau
+        # 3. Chuan hoa vong dau bang bieu thuc chinh quy da bien dich
         df["so_vong"] = (
             df["round"]
             .astype("string")
-            .str.extract(mau_regex, expand=False)
+            .str.extract(self._regex_vong_dau, expand=False)
             .astype("Int64")
         )
         return df
 
-    def _chuyen_tien_te(self,gia_tri: any) -> float:
+    def _chuyen_tien_te(self, gia_tri: Any) -> float:
         """ Chuyen chuoi tien te sang don vi trieu EUR
 
             Tham so:
@@ -152,9 +155,7 @@ class BoLamSachBongDa:
         if gia_tri == "+-0":
             return 0.0
 
-        mau_regex = self.cau_hinh["chuan_hoa_danh_muc"]["mau_regex_tien_te"]
-
-        ket_qua = re.fullmatch(mau_regex,gia_tri)
+        ket_qua = self._regex_tien_te.fullmatch(gia_tri)
 
         if ket_qua is None :
             return np.nan
@@ -283,14 +284,17 @@ class BoLamSachBongDa:
         return df
     
 
-    def chuan_hoa_dau_ra(self,df:pd.DataFrame) -> pd.DataFrame:
-        """ Chuan hoa DataFrame cho ra 19 cot
-            Tham so:
-                df : DataFrame da duoc lam sach
-            Tra ve:
-                DataFrame gom 19 cot theo thu tu
-            NgoaiLe :
-                ThieuCotError : Khi thieu cot dau ra
+    def chuan_hoa_dau_ra(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Chuan hoa DataFrame cho ra 19 cot.
+
+        Tham so:
+            df: DataFrame da duoc lam sach.
+
+        Tra ve:
+            DataFrame gom 19 cot theo thu tu chuan.
+
+        Ngoai le:
+            ThieuCotError: Khi thieu cot dau ra.
         """
 
         danh_sach_cot = [
@@ -361,17 +365,76 @@ class BoLamSachBongDa:
 
         return self.df.copy()
 
+    def thong_ke_so_voi(self, sau: pd.DataFrame) -> dict[str, int]:
+        """Thong ke doi chieu bang du lieu truoc (self.df) va sau khi lam sach.
 
-def lam_sach(df:pd.DataFrame) -> pd.DataFrame:
-    """ Lam sach du lieu bong da theo 19 cot
         Tham so:
-            df : DataFrame du lieu dau vao
+            sau: DataFrame sau khi lam sach.
+
         Tra ve:
-            DataFrame da duoc lam sach
-        NgoaiLe :
-            DuLieuRongError : Khi du lieu rong
-            ThieuCotError : Khi thieu cot bat buoc
-            DuLieuKhongHopLeError : Khi du lieu khong hop le 
+            Dictionary gom 4 chi so thong ke lam sach.
+
+        Ngoai le:
+            ThieuCotError: Khi thieu cot can thong ke.
+        """
+        thong_ke = {
+            "gia_tri_thieu": 0,
+            "ban_ghi_trung": 0,
+            "kieu_sai": 0,
+            "danh_muc_chuan_hoa": 0,
+        }
+
+        truoc = self.df
+        if truoc.empty or sau.empty:
+            return thong_ke
+
+        cot_bat_buoc = {"game_id", "attendance", "date"}
+        if not cot_bat_buoc.issubset(truoc.columns):
+            raise ThieuCotError("Du lieu truoc lam sach thieu cot.")
+
+        if "game_id" not in sau.columns:
+            raise ThieuCotError("Du lieu sau lam sach thieu game_id.")
+
+        ma_tran_dau = set(sau["game_id"])
+        df = truoc[truoc["game_id"].isin(ma_tran_dau)].copy()
+
+        thong_ke["ban_ghi_trung"] = int(df["game_id"].duplicated().sum())
+        df = df.drop_duplicates(subset=["game_id"], keep="first")
+
+        thong_ke["gia_tri_thieu"] = int(df["attendance"].isna().sum())
+
+        if not pd.api.types.is_datetime64_any_dtype(df["date"]):
+            thong_ke["kieu_sai"] += int(df["date"].notna().sum())
+
+        if "home_net_transfer_record" in df.columns:
+            thong_ke["kieu_sai"] += int(
+                df["home_net_transfer_record"].notna().sum()
+            )
+
+        if "so_vong" in sau.columns:
+            thong_ke["danh_muc_chuan_hoa"] = int(
+                sau.loc[
+                    sau["game_id"].isin(df["game_id"]),
+                    "so_vong",
+                ].notna().sum()
+            )
+
+        return thong_ke
+
+
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Lam sach du lieu bong da theo 19 cot.
+
+    Tham so:
+        df: DataFrame du lieu dau vao.
+
+    Tra ve:
+        DataFrame da duoc lam sach.
+
+    Ngoai le:
+        DuLieuRongError: Khi du lieu rong.
+        ThieuCotError: Khi thieu cot bat buoc.
+        DuLieuKhongHopLeError: Khi du lieu khong hop le.
     """
     return BoLamSachBongDa(df).lam_sach()
 
@@ -505,8 +568,11 @@ def hop_nhat_cau_lac_bo(
     return df, thong_ke
 
 
-def thong_ke_lam_sach(truoc: pd.DataFrame,sau: pd.DataFrame,) -> dict[str, int]:
-    """Thong ke du lieu truoc va sau khi lam sach.
+def thong_ke_lam_sach(
+    truoc: pd.DataFrame,
+    sau: pd.DataFrame,
+) -> dict[str, int]:
+    """Thong ke du lieu truoc va sau khi lam sach qua lop BoLamSachBongDa.
 
     Tham so:
         truoc: DataFrame truoc khi lam sach.
@@ -518,71 +584,4 @@ def thong_ke_lam_sach(truoc: pd.DataFrame,sau: pd.DataFrame,) -> dict[str, int]:
     Ngoai le:
         ThieuCotError: Khi thieu cot can thong ke.
     """
-    thong_ke = {
-        "gia_tri_thieu": 0,
-        "ban_ghi_trung": 0,
-        "kieu_sai": 0,
-        "danh_muc_chuan_hoa": 0,
-    }
-
-    # 1. Kiem tra DataFrame rong
-    if truoc.empty or sau.empty:
-        return thong_ke
-
-    # 2. Kiem tra cac cot can thiet
-    cot_bat_buoc = {"game_id", "attendance", "date"}
-
-    if not cot_bat_buoc.issubset(truoc.columns):
-        raise ThieuCotError(
-            "Du lieu truoc lam sach thieu cot."
-        )
-
-    if "game_id" not in sau.columns:
-        raise ThieuCotError(
-            "Du lieu sau lam sach thieu game_id."
-        )
-
-    # 3. Doi chieu theo game_id sau lam sach
-    ma_tran_dau = set(sau["game_id"])
-
-    df = truoc[
-        truoc["game_id"].isin(ma_tran_dau)
-    ].copy()
-
-    # 4. Dem ban ghi trung lap
-    thong_ke["ban_ghi_trung"] = int(
-        df["game_id"].duplicated().sum()
-    )
-
-    df = df.drop_duplicates(
-        subset=["game_id"],
-        keep="first",
-    )
-
-    # 5. Dem gia tri attendance bi thieu
-    thong_ke["gia_tri_thieu"] = int(
-        df["attendance"].isna().sum()
-    )
-
-    # 6. Dem so o date sai kieu du lieu
-    if not pd.api.types.is_datetime64_any_dtype(df["date"]):
-        thong_ke["kieu_sai"] += int(
-            df["date"].notna().sum()
-        )
-
-    # 7. Dem so o tien te can chuan hoa
-    if "home_net_transfer_record" in df.columns:
-        thong_ke["kieu_sai"] += int(
-            df["home_net_transfer_record"].notna().sum()
-        )
-
-    # 8. Dem so vong dau da chuan hoa
-    if "so_vong" in sau.columns:
-        thong_ke["danh_muc_chuan_hoa"] = int(
-            sau.loc[
-                sau["game_id"].isin(df["game_id"]),
-                "so_vong",
-            ].notna().sum()
-        )
-
-    return thong_ke
+    return BoLamSachBongDa(truoc).thong_ke_so_voi(sau)

@@ -1,6 +1,4 @@
 import argparse
-import logging
-import argparse
 import json
 import logging
 from pathlib import Path
@@ -50,13 +48,13 @@ def phan_tich_tham_so(args: list[str] | None = None) -> argparse.Namespace:
 
 
 def thiet_lap_logging(duong_dan_log: Path) -> logging.Logger:
-    """Cau hinh logger ghi noi tiep nhat ky UTF-8 vao tep nhat_ky.log.
+    """Cau hinh logger ghi nhat ky UTF-8 vao tep nhat_ky.log.
 
     Tham so:
         duong_dan_log: duong dan toi tep nhat_ky.log.
 
     Tra ve:
-        Doi tuong logging.Logger da gan FileHandler (mode='a').
+        Doi tuong logging.Logger da gan FileHandler (mode='w').
 
     Ngoai le:
         Khong phat ra ngoai le.
@@ -73,7 +71,17 @@ def thiet_lap_logging(duong_dan_log: Path) -> logging.Logger:
     return logger
 
 def _doc_bang_sach_tu_dia(duong_dan: str | Path) -> pd.DataFrame:
-    """Doc tep du_lieu_sach.csv an toan, chuyen loi rong thanh DuLieuRongError."""
+    """Doc tep du_lieu_sach.csv an toan, chuyen loi rong thanh DuLieuRongError.
+
+    Tham so:
+        duong_dan: Duong dan toi tep du_lieu_sach.csv.
+
+    Tra ve:
+        DataFrame du lieu sach da ep kieu cot date.
+
+    Ngoai le:
+        DuLieuRongError: Khi tep khong ton tai, rong hoac thieu cot date.
+    """
     tep = Path(duong_dan)
     if not tep.is_file():
         raise DuLieuRongError(f"Khong tim thay tep du lieu sach: {tep}")
@@ -333,14 +341,14 @@ def ghi_tom_tat_json(
     dd = cau_hinh["duong_dan"]
     noi_dung = {
         "nhom": "22",
-        "thanh_vien": ["24110116_Khang", "24110142_Dat", "24110105_Tien"],
+        "thanh_vien": ["24110116", "24110142", "24110105"],
         "cau_hoi": (
-            "Trong giai đoạn 2014/15–2025/26 tại 5 giải bóng đá hàng đầu châu Âu "
-            "(GB1, ES1, IT1, L1, FR1), khán giả có thật sự gây sức ép tâm lý lên "
-            "cầu thủ (làm biến động lợi thế sân nhà qua trước, chuyển tiếp 2019, "
-            "đóng cửa 2020 và sau COVID-19; làm thay đổi điểm số và bàn thắng của "
-            "đội khách trên cùng cặp đấu và theo ngưỡng khán giả ra sao), liên hệ "
-            "thế nào với vòng đấu và những CLB nào phụ thuộc sân nhà nhất?"
+            "Trong giai đoạn 2014/15–2025/26 tại 5 giải bóng đá vô địch quốc gia "
+            "hàng đầu châu Âu (GB1, ES1, IT1, L1, FR1), lợi thế sân nhà (HA) và "
+            "hiệu số bàn thắng biến động như thế nào khi khán đài vắng bóng khán "
+            "giả qua 4 giai đoạn COVID-19, khán giả tác động ra sao đến kết quả "
+            "trận đấu (trên cùng 1.477 cặp đấu cố định và 5 chế độ mật độ sân), "
+            "liên hệ thế nào với vòng đấu và những CLB nào phụ thuộc sân nhà nhất?"
         ),
         "nguon_du_lieu": [
             {"ten": "ket qua tran dau", "loai": "csv", "duong_dan": dd["tran_dau"]},

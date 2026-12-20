@@ -1,0 +1,5 @@
+| MSSV | Họ tên | Các mô-đun và lớp phụ trách | Số commit |
+| :--- | :--- | :--- | :--- |
+| 24110116 | Lý Gia Khang | `cau_hinh.yaml`, `cau_hinh.py`, `lop_co_so.py` (`LoiDuAnError` và 4 lớp ngoại lệ con, `BoNapDuLieu`), `__init__.py`, `chay.py`, `tests/test_he_thong.py`, `notebooks/2.0-kiem-dinh.ipynb`, `README.md`, `tai_lieu/DATA_CONTRACT.md`, `tai_lieu/BAO_CAO.pdf` | 73 (`Khang Gia`: 42 + `khang25032006`: 31) |
+| 24110142 | Võ Minh Đạt | `nap.py` (`NapTranDauCsv`, `NapCauLacBoCsv`, `nap_du_lieu`), `lam_sach.py` (`BoLamSachBongDa`, `hop_nhat_cau_lac_bo`, `lam_sach`, `thong_ke_lam_sach`), `tests/test_nap.py`, `tests/test_lam_sach.py`, `notebooks/1.0-khao-sat-ban-dau.ipynb`, `tai_lieu/tu_dien_du_lieu.md` | 29 (`minhdat23`: 17 + `mindat23`: 12) |
+| 24110105 | Bùi Mai Thủy Tiên | `xep_hang.py` (`HoSoCauLacBo`, `BoXepHangCauLacBo`), `khan_gia.py` (`BoPhanTichKhanGia`), `phan_tich.py` (`BoPhanTichLoiTheSanNha`, `tong_hop`, `tra_loi_cau_hoi`), `bieu_do.py` (`TrinhVeBieuDoBongDa`, `ve_bieu_do`), `tests/test_phan_tich.py`, `tests/test_bieu_do.py`, `tai_lieu/SLIDE.pdf` | 34 (`iczian`: 22 + 12) |

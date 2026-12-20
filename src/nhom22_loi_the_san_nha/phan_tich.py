@@ -439,11 +439,31 @@ class BoPhanTichLoiTheSanNha:
         return bang.reset_index()
 
     def kiem_tra_bat_thuong_lap_day(self) -> dict[str, float | int]:
-        """Uy quyen kiem tra bat thuong lap day (>100%) sang BoPhanTichKhanGia."""
+        """Uy quyen kiem tra bat thuong lap day (>100%) sang BoPhanTichKhanGia.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien thong ke so tran hop le, so tran vuot 100% va gia tri max.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         return self._bo_khan_gia.kiem_tra_bat_thuong_lap_day()
 
     def xep_hang_clb(self, toi_thieu_tran: int | None = None) -> pd.DataFrame:
-        """Uy quyen xep hang Top CLB chung sang BoXepHangCauLacBo."""
+        """Uy quyen xep hang Top CLB chung sang BoXepHangCauLacBo.
+
+        Tham so:
+            toi_thieu_tran: Nguong tong so tran toi thieu; None de doc tu YAML.
+
+        Tra ve:
+            DataFrame 8 cot xep hang CLB giam dan theo home_advantage.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         return self._bo_xep_hang.xep_hang_clb(toi_thieu_tran=toi_thieu_tran)
 
     def xep_hang_clb_theo_giai(
@@ -451,23 +471,65 @@ class BoPhanTichLoiTheSanNha:
         toi_thieu_tran: int | None = None,
         top_moi_giai: int | None = None,
     ) -> pd.DataFrame:
-        """Uy quyen xep hang Top N CLB moi giai sang BoXepHangCauLacBo."""
+        """Uy quyen xep hang Top N CLB moi giai sang BoXepHangCauLacBo.
+
+        Tham so:
+            toi_thieu_tran: Nguong so tran toi thieu; None de doc tu YAML.
+            top_moi_giai: So CLB lay o moi giai; None de doc tu YAML.
+
+        Tra ve:
+            DataFrame 9 cot xep hang Top N CLB cho tung giai dau.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         return self._bo_xep_hang.xep_hang_clb_theo_giai(
             toi_thieu_tran=toi_thieu_tran,
             top_moi_giai=top_moi_giai,
         )
 
     def phan_tich_cap_dau_co_dinh(self) -> dict[str, Any]:
-        """Uy quyen phan tich cap dau co dinh sang BoPhanTichKhanGia."""
+        """Uy quyen phan tich cap dau co dinh sang BoPhanTichKhanGia.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            Tu dien chua so_cap_dau va chi so truoc_covid, san_trong, chenh_lech.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         return self._bo_khan_gia.phan_tich_cap_dau_co_dinh()
 
     def tong_hop_nguong_khan_gia(self) -> pd.DataFrame:
-        """Uy quyen tong hop nguong khan gia sang BoPhanTichKhanGia."""
+        """Uy quyen tong hop nguong khan gia sang BoPhanTichKhanGia.
+
+        Tham so:
+            Khong co tham so ngoai self.
+
+        Tra ve:
+            DataFrame 10 cot thong ke theo 5 che do mat do khan dai.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         return self._bo_khan_gia.tong_hop_nguong_khan_gia()
 
     @staticmethod
     def _so_thuc_an_toan(gia_tri: Any, mac_dinh: float = 0.0) -> float:
-        """Chuyen gia tri so sang float an toan, tranh None hoac NaN trong JSON."""
+        """Chuyen gia tri so sang float an toan, tranh None hoac NaN trong JSON.
+
+        Tham so:
+            gia_tri: Gia tri can chuyen sang float.
+            mac_dinh: Gia tri du phong khi gia_tri la None hoac NaN.
+
+        Tra ve:
+            So thuc float hop le.
+
+        Ngoai le:
+            Khong phat ra ngoai le.
+        """
         if gia_tri is None or pd.isna(gia_tri):
             return float(mac_dinh)
         return float(gia_tri)
