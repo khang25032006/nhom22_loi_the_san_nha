@@ -123,6 +123,9 @@ nhom22_loi_the_san_nha/
   - Chuyển tiếp `2019` (số trận `n = 1.725`, có ghi nhận khán giả `1.309` trận): `HA` giảm còn **`0.377`**, hiệu số bàn thắng chênh lệch `+0.296` (đội nhà `1.544` bàn/trận, đội khách `1.248` bàn/trận), tỷ lệ lấp đầy khán đài trung bình **`80.72%`**.
   - Đóng cửa `2020` (số trận `n = 1.826`, chỉ có **`155`** trận có ghi nhận khán giả — thiếu `91.51%`): `HA` giảm mạnh **67.6%** xuống **`0.158`**, hiệu số bàn thắng chênh lệch thu hẹp còn `+0.154` (đội nhà `1.478` bàn/trận, đội khách tăng vọt lên `1.324` bàn/trận), tỷ lệ lấp đầy khán đài trung bình chỉ còn **`12.67%`**.
   - Sau COVID (`2021–2025`, số trận `n = 8.908`, có ghi nhận khán giả `8.858` trận): `HA` phục hồi lên **`0.373`**, hiệu số bàn thắng chênh lệch `+0.283` (đội nhà `1.547` bàn/trận, đội khách `1.264` bàn/trận), tỷ lệ lấp đầy khán đài trung bình **`81.07%`**.
+  
+  ![Biểu đồ H1 - Biến động lợi thế sân nhà qua 4 giai đoạn COVID](https://github.com/user-attachments/assets/f2540012-0e52-4c22-9b49-71e728448f1c)
+  
 - **Theo từng giải đấu (`b4_bang_cheo_5_giai_covid.csv`):** So sánh giữa Trước COVID và năm đóng cửa `2020`, Ngoại hạng Anh (`GB1`) giảm sâu nhất (`-0.535`, rơi xuống `-0.071`), kế đến là Pháp `FR1` (`-0.521`, xuống `-0.008`).
 - **Theo vòng đấu (`b5_theo_vong_dau.csv`):** `HA` tăng dần từ đầu mùa (`0.385`, vòng 1–10) → giữa mùa (`0.410`, vòng 11–28) → cuối mùa (`0.414`, vòng 29+), đi kèm tỷ lệ lấp đầy khán đài tăng đều về cuối mùa (`77.46% → 78.06% → 81.00%`), cho thấy các vòng đấu quyết định cuối mùa thu hút cổ động viên đông hơn và lợi thế sân nhà rõ nét hơn.
 - **Phát hiện bất thường dữ liệu:** Trên `19.441` trận có số liệu khán giả hợp lệ, phát hiện `633` trận có tỷ lệ lấp đầy khán đài vượt `100%` (giá trị vượt cao nhất là `584.0%` sức chứa hiện hành của sân).
